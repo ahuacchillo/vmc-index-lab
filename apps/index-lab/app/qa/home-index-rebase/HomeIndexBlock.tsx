@@ -821,7 +821,7 @@ const CAMPAIGN_FOTO_CSS = `
 // «Explora por categoría»: seis cards con la caja de OfferCard (radio 8, sombra y elevación al pasar).
 // Íconos dúotono como los del banner. Las fotos son las de demo del lab; la de mobiliario es de Unsplash (1RT4txDDAbM, licencia Unsplash).
 // Artículos diversos va al final: es la card que se alarga en la distribución «5 · 1 larga».
-const CATEGORIES = [
+export const CATEGORIES = [
   { label: "Vehicular", count: "21 lotes", vd: "vehicular" as VidrioName, imageSrc: "/demo/inventory-suv-v1.png" },
   { label: "Equipos diversos", count: "12 lotes", vd: "equipos" as VidrioName, imageSrc: "/demo/inventory-forklift-v1.png" },
   { label: "Maquinaria", count: "2 lotes", vd: "maquinaria" as VidrioName, imageSrc: "/demo/inventory-excavator-v1.png" },
@@ -959,7 +959,7 @@ const FLAT: CSSProperties = { boxSizing: "border-box", width: "100%", fontFamily
 // «Vendo Mis Cosas»: carrusel horizontal (ref. «Ofertas del día» de eBay) con el catálogo de muestra de la landing de Julio
 // (apuherrerafo/ConcordeV2-Landing-Vendo-Mis-Cosas). Muestra visual: sin precios ni disponibilidad reales.
 // Mismo armazón que las tiendas (tarjeta, cabecera 68 px, ícono 56 × 44) y piezas de las cards de lotes (.lc-like, .lc-pill, .lc-offer).
-const VMC_COSAS = [
+export const VMC_COSAS = [
   ["Nintendo Switch Lite", "nintendo-switch-lite"], ["PS5", "ps5"], ["Refrigerador LG", "refrigerador-lg"],
   ["Televisor Samsung", "televisor-samsung"], ["Lavadora LG", "lavadora-lg"], ["Cocina Bosch", "cocina-bosch"],
   ["Macbook Pro", "macbook-pro"], ["iPhone 17", "iphone-17"],
@@ -1178,7 +1178,7 @@ function CategoryRail({ view, layout }: { view: CategoriesView; layout: Categori
 // Autoplan, Pacífico y Trupal (y sus conteos) salen del submenú «Empresas» del sidebar; Mapfre es de
 // ejemplo (no está en el sidebar, su conteo es inventado). Logos oficiales bajados de sus sitios
 // (autoplan.pe, pacifico.com.pe, mapfre.com.pe, trupal.com.pe) a public/demo/empresas.
-const COMPANIES = [
+export const COMPANIES = [
   { name: "Autoplan", lots: "3 lotes", logo: "/demo/empresas/autoplan.png", tile: "#ffffff" },
   { name: "Pacífico", lots: "2 lotes", logo: "/demo/empresas/pacifico.png", tile: "#ffffff" },
   { name: "Mapfre", lots: "4 lotes", logo: "/demo/empresas/mapfre.png", tile: "#ffffff" },
@@ -1225,7 +1225,7 @@ const COMPANIES_VIEWS: { id: CompaniesView; label: string; hint: string }[] = [
 // «Tipo de oferta» premium, en la línea de la card Holo: tarjeta blanca con borde degradado, foil
 // holográfico y reflejo que siguen al puntero (con inclinación 3D), ícono en baldosa con degradado y brillo,
 // conteo en vivo, enlace con chevron (ProfileButton) y una franja inferior con luz que corre.
-const OFFER_TYPES = [
+export const OFFER_TYPES = [
   { id: "negotiable", kicker: "Modalidad", title: "Recibe ofertas", text: "Haz tu propuesta y cierra el precio directo con el vendedor.",
     count: 12, unit: "lotes reciben ofertas", cta: "Ver lotes",
     a: "#00A9B0", b: "#6A35D6", ink: "#00777A", soft: "rgba(0,218,224,0.16)", glow: "rgba(80,70,210,0.35)" },
@@ -1554,8 +1554,8 @@ const MAPFRE_LOTS: LotData[] = [
   { name: "Volkswagen Tiguan", year: 2020, price: "US$ 13,200", variant: "live", imageSrc: "/demo/vehicles/autoplan-yaris.png",
     kind: "SUV", photos: 14, km: "41,000 km", transmission: "Automática", fuel: "Gasolina", seats: 7, city: "Lima" },
 ];
-type Store = { name: string; logo: string; lots: LotData[]; total: number };
-const STORES: Store[] = [
+export type Store = { name: string; logo: string; lots: LotData[]; total: number };
+export const STORES: Store[] = [
   { name: "Autoplan", logo: "/demo/empresas/autoplan.png", lots: LOTS, total: 9 },
   { name: "Mapfre", logo: "/demo/empresas/mapfre.png", lots: MAPFRE_LOTS, total: 9 },
 ];
@@ -1985,7 +1985,7 @@ const AD_STRIP_CSS = `
 `;
 // Publicidad de Subastop sobre Mapfre (skill banners-subastop, 03-tecnologia: distinta de la del sidebar, 01-general): franja 1532 × 200 en escritorio y 776 × 232
 // en móvil. El iframe se dibuja a su tamaño de diseño y se escala al ancho disponible, como una imagen.
-function AdStrip(): JSX.Element {
+export function AdStrip(): JSX.Element {
   const ref = useRef<HTMLElement>(null);
   const [w, setW] = useState(0);
   useEffect(() => {
