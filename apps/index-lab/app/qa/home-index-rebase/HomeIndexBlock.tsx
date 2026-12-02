@@ -1075,6 +1075,10 @@ ${GLASS_CSS}
 .hib-c2__item:hover .hib-c2__media img { transform: scale(1.05); }
 .hib-c2__media .hib-cosas__like { position: absolute; top: 8px; right: 8px; z-index: 2; display: grid; }
 .hib-c2__media::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: linear-gradient(90deg, #00DAE0 0%, #008688 100%); }
+.hib-c2__close { position: absolute; left: 8px; bottom: 14px; max-width: calc(100% - 16px); box-sizing: border-box; z-index: 2; display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px 0 7px;
+  border-radius: 999px; background: #fff; box-shadow: rgba(32,0,104,0.16) 0 2px 6px; font-size: 11px; line-height: 1; font-weight: 700; color: #3B1782; white-space: nowrap; }
+.hib-c2__close svg { flex: none; color: #8460E5; }
+.hib-c2__close--hoy svg { color: #ED8936; }
 .hib-c2__name { margin: 2px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 1.2; font-weight: 800; color: #14112B; }
 .hib-c2__track { position: relative; height: 3px; border-radius: 999px; background: #EFEDF5; overflow: hidden; }
 .hib-c2__thumb { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, #8460E5, #3B1782); transition: left 0.15s linear, width 0.2s; }
@@ -1090,8 +1094,16 @@ ${GLASS_CSS}
   .hib-c2__lead-cta { display: none; }
   .hib-c2__lead-go { display: grid !important; }
   .hib-c2__item { flex-basis: 132px; }
+  .hib-c2__close { left: 6px; bottom: 12px; height: 22px; gap: 4px; padding: 0 7px 0 5px; font-size: 10px; }
 }
 `;
+// Cierre propio de cada lote (regla de Vendo mis cosas: cada lote con su día y hora, sin agrupar). Muestra fija, mismo orden que VMC_COSAS.
+// ponytail: fechas escritas a mano; vendrán del lote real cuando haya datos.
+const VMC_COSAS_CIERRE: readonly { hoy: boolean; txt: string }[] = [
+  { hoy: true, txt: "Cierra hoy 11:00am" }, { hoy: true, txt: "Cierra hoy 4:30pm" }, { hoy: false, txt: "Cierra 03/12" },
+  { hoy: true, txt: "Cierra hoy 7:00pm" }, { hoy: false, txt: "Cierra 04/12" }, { hoy: false, txt: "Cierra 03/12" },
+  { hoy: false, txt: "Cierra 05/12" }, { hoy: true, txt: "Cierra hoy 9:00pm" },
+];
 function VendoMisCosasRail2(): JSX.Element {
   const rail = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState({ start: true, end: false, left: 0, width: 100 });
@@ -1131,10 +1143,14 @@ function VendoMisCosasRail2(): JSX.Element {
           <div className="hib-c2__railwrap">
           <button type="button" className="hib-c2__arrow hib-c2__arrow--prev" aria-label="Anteriores" disabled={pos.start} onClick={() => go(-1)}><Chevron dir="prev" /></button>
           <div ref={rail} className="hib-c2__rail" onScroll={sync}>
-            {VMC_COSAS.map(([name, img]) => (
+            {VMC_COSAS.map(([name, img], i) => (
               <a key={img} href="#" className="hib-c2__item">
                 <div className="hib-c2__media">
                   <img src={`/demo/vendo-mis-cosas/${img}.jpg`} alt={name} loading="lazy" />
+                  <span className={`hib-c2__close${VMC_COSAS_CIERRE[i].hoy ? " hib-c2__close--hoy" : ""}`}>
+                    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden><circle cx="6" cy="6" r="5" fill="currentColor" opacity="0.22" /><path d="M6 3.2V6l1.9 1.2" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                    {VMC_COSAS_CIERRE[i].txt}
+                  </span>
                   <span className="hib-cosas__like"><Clike name={name} /></span>
                 </div>
                 <p className="hib-c2__name">{name}</p>
