@@ -21,7 +21,7 @@
  * Contenido de ejemplo; sin inventario real.
  */
 
-import { Fragment, cloneElement, isValidElement, useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, cloneElement, isValidElement, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties, JSX, ReactNode } from "react";
 import {
   BadgeStatus, Button, OfferCard, ProfileButton,
@@ -1042,125 +1042,101 @@ function VendoMisCosasRail({ deco }: { deco: "linea" | "borde" | null }): JSX.El
   );
 }
 
-// ── Vendo Mis Cosas · Variación 2 (tendencias 2026): pieza editorial que invita a publicar (descubrir antes que
-// transaccionar, como el rediseño de Poshmark), cards livianas con la línea cian, flechas sobre las fotos y barra de avance.
-// Sin filtros por categoría (pedido 27/11).
+// ── Vendo Mis Cosas · Variación 2: el catálogo de la landing aprobada por Julio (vendo-mis-cosas-2, CierreTile «Sello», 01/12).
+// Grid de tarjetas, cada lote con su propio cierre (no se agrupan por día): sello blanco con reloj abajo a la izquierda
+// sobre la foto, corazón de Concorde arriba a la derecha, nombre debajo y barra cian al pie.
+// Muestra visual: no representa publicaciones, precios ni disponibilidad reales. Ordenado por el cierre más próximo.
+const VMC_COSAS2: { name: string; img: string; day: number; h: number; m: number }[] = [
+  { name: "PS5", img: "ps5", day: 0, h: 1, m: 0 },
+  { name: "iPhone 17", img: "iphone-17", day: 0, h: 3, m: 0 },
+  { name: "Nintendo Switch Lite", img: "nintendo-switch-lite", day: 1, h: 12, m: 0 },
+  { name: "Macbook Pro", img: "macbook-pro", day: 1, h: 18, m: 0 },
+  { name: "Televisor Samsung", img: "televisor-samsung", day: 2, h: 10, m: 30 },
+  { name: "Lavadora LG", img: "lavadora-lg", day: 3, h: 19, m: 0 },
+  { name: "Refrigerador LG", img: "refrigerador-lg", day: 4, h: 15, m: 0 },
+  { name: "Cocina Bosch", img: "cocina-bosch", day: 6, h: 11, m: 0 },
+];
+// closeAt y cierreLabel: copia de VendoMisCosas2.tsx y CierreTile.tsx de la landing (relativos a la hora del navegador).
+function closeAt(a: { day: number; h: number; m: number }, now: Date): Date {
+  const d = new Date(now); d.setSeconds(0, 0);
+  if (a.day > 0) { d.setDate(d.getDate() + a.day); d.setHours(a.h, a.m); return d; }
+  d.setMinutes(Math.ceil(d.getMinutes() / 30) * 30 + a.h * 60); // próxima media hora + h horas
+  const cap = new Date(now); cap.setHours(23, a.h === 1 ? 0 : 30, 0, 0); // ponytail: después de 11pm el caso «hoy» puede quedar en el pasado
+  return d.getDate() !== now.getDate() || d > cap ? cap : d;
+}
+const two = (n: number): string => String(n).padStart(2, "0");
+function cierreLabel(at: Date, now: Date): string {
+  if (at.toDateString() !== now.toDateString()) return `Cierra ${two(at.getDate())}/${two(at.getMonth() + 1)}`;
+  const h = at.getHours();
+  return `Cierra hoy ${h % 12 || 12}:${two(at.getMinutes())}${h < 12 ? "am" : "pm"}`;
+}
+// «Ahora» del navegador, fijo por carga (null en el servidor: evita desajustes de hidratación).
+let cosasNow: Date | null = null;
+const noopSubscribe = () => () => {};
+const getCosasNow = () => (cosasNow ??= new Date());
+const getServerCosasNow = () => null;
+
 const VMC_COSAS2_CSS = `
-${GLASS_CSS}
-/* Flechas dentro del carrusel, centradas en la foto (como la V1); se ocultan al llegar al borde. */
-.hib-c2__railwrap { position: relative; min-width: 0; }
-.hib-c2__arrow { position: absolute; top: 67px; z-index: 3; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid #e8ddff; border-radius: 50%;
-  background: #fff; color: #6b3fe0; box-shadow: rgba(32,0,104,0.18) 0 2px 8px; cursor: pointer; transition: background 0.2s, color 0.2s, opacity 0.2s, transform 0.2s; }
-.hib-c2__arrow:hover { color: #fff; background: linear-gradient(135deg, #8460E5, #3B1782); border-color: transparent; transform: scale(1.06); }
-.hib-c2__arrow:focus-visible { outline: 2px solid #6b3fe0; outline-offset: 2px; }
-.hib-c2__arrow[disabled] { opacity: 0; pointer-events: none; }
-.hib-c2__arrow--prev { left: -10px; }
-.hib-c2__arrow--next { right: -10px; }
-.hib-c2__body { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px; align-items: stretch; padding: 0 24px; }
-.hib-c2__lead .hib-glass { width: 100%; height: 34px; padding: 0 16px; font-size: 13px; }
-.hib-c2__lead { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding: 16px; border-radius: 14px; overflow: hidden; color: #fff;
-  background: #3B1782 url(/demo/vendo-mis-cosas/banner-laptop.jpg) center 22% / cover no-repeat; }
-/* Banner de Prisma (estudio, estela, ícono esmerilado). Velo arriba (titular) y abajo (botón); el centro queda limpio. */
-.hib-c2__lead::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(34,0,92,0.6) 0%, rgba(34,0,92,0) 38%, rgba(34,0,92,0) 74%, rgba(34,0,92,0.55) 100%); }
-.hib-c2__lead > * { position: relative; }
-.hib-c2__lead h4 { margin: 0; font-size: 16px; line-height: 1.2; font-weight: 800; letter-spacing: -0.01em; text-shadow: rgba(20,0,60,0.35) 0 1px 6px; }
-.hib-c2__lead p { margin: 4px 0 0; font-size: 12px; line-height: 1.4; color: rgba(255,255,255,0.9); text-shadow: rgba(20,0,60,0.35) 0 1px 6px; }
-.hib-c2__main { display: grid; gap: 12px; min-width: 0; }
-.hib-c2__rail { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; padding: 2px 2px 4px; }
-.hib-c2__rail::-webkit-scrollbar { display: none; }
-.hib-c2__item { flex: 0 0 164px; scroll-snap-align: start; display: grid; gap: 2px; color: inherit; text-decoration: none; }
-.hib-c2__media { position: relative; aspect-ratio: 1; margin-bottom: 8px; border-radius: 14px; overflow: hidden; background: #F3EFFD; transition: box-shadow 0.25s, transform 0.25s; }
-.hib-c2__media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
-.hib-c2__item:hover .hib-c2__media { transform: translateY(-2px); box-shadow: rgba(32,0,104,0.16) 0 8px 18px; }
-.hib-c2__item:hover .hib-c2__media img { transform: scale(1.05); }
-.hib-c2__media .hib-cosas__like { position: absolute; top: 8px; right: 8px; z-index: 2; display: grid; }
-.hib-c2__media::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: linear-gradient(90deg, #00DAE0 0%, #008688 100%); }
-.hib-c2__close { position: absolute; left: 8px; bottom: 14px; max-width: calc(100% - 16px); box-sizing: border-box; z-index: 2; display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px 0 7px;
-  border-radius: 999px; background: #fff; box-shadow: rgba(32,0,104,0.16) 0 2px 6px; font-size: 11px; line-height: 1; font-weight: 700; color: #3B1782; white-space: nowrap; }
-.hib-c2__close svg { flex: none; color: #8460E5; }
-.hib-c2__close--hoy svg { color: #ED8936; }
-.hib-c2__name { margin: 2px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 1.2; font-weight: 800; color: #14112B; }
-.hib-c2__track { position: relative; height: 3px; border-radius: 999px; background: #EFEDF5; overflow: hidden; }
-.hib-c2__thumb { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, #8460E5, #3B1782); transition: left 0.15s linear, width 0.2s; }
+.hib-c2__grid { container-type: inline-size; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding: 0 24px; }
+.ct { --v700: #3B1782; --v500: #8460E5; --line: #ECE6FB; --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative; display: flex; flex-direction: column; height: 100%; min-width: 0; overflow: hidden; border-radius: 14px; background: #fff;
+  color: #191C1C; text-decoration: none; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(46,15,112,0.04);
+  transition: box-shadow 240ms var(--ease), transform 240ms var(--ease); }
+.ct::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: linear-gradient(90deg, #00edee 0%, #00d2d3 50%, #009597 100%); }
+.ct:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -18px rgba(46,15,112,0.45); }
+.ct:focus-visible { outline: 2px solid var(--v500); outline-offset: 3px; }
+.ct-photo { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #F4F2F8; }
+.ct-photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 400ms var(--ease); }
+.ct:hover .ct-photo img { transform: scale(1.03); }
+.ct-fav { position: absolute; z-index: 2; top: 8px; right: 8px; display: flex; }
+.ct-seal { position: absolute; z-index: 2; left: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 6px; max-width: calc(100% - 16px); box-sizing: border-box; padding: 5px 10px 5px 8px; border-radius: 999px;
+  font-size: 12px; line-height: 16px; font-weight: 700; color: var(--v700); white-space: nowrap; font-variant-numeric: tabular-nums;
+  background: rgba(255,255,255,0.88); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 6px 14px -8px rgba(28,11,79,0.45); }
+.ct-seal svg { flex: none; }
+.ct-seal[aria-hidden="true"] { visibility: hidden; }
+.ct-body { padding: 14px 14px 20px; }
+.ct-name { margin: 0; min-height: 40px; font-size: 15px; line-height: 20px; font-weight: 700; letter-spacing: -0.01em; color: var(--v700);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+@container (max-width: 400px) {
+  .ct-body { padding: 12px 12px 18px; }
+  .ct-seal { padding: 4px 8px 4px 6px; font-size: 11px; gap: 4px; }
+}
 @media (max-width: 720px) {
-  .hib-c2__arrow { display: none; }
-  .hib-c2__body { grid-template-columns: minmax(0, 1fr); padding: 0 16px; }
-  .hib-c2__lead { flex-direction: row; align-items: center; min-height: 0; padding: 14px; background-position: center 62%; }
-  .hib-c2__lead::before { background: linear-gradient(90deg, rgba(34,0,92,0.78) 0%, rgba(34,0,92,0.2) 100%); }
-  .hib-c2__lead { gap: 12px; }
-  .hib-c2__lead h4 { font-size: 15px; }
-  .hib-c2__lead p { margin-top: 2px; font-size: 12px; }
-  /* En móvil la pieza entera es el enlace: el botón cede su lugar a una flecha. */
-  .hib-c2__lead-cta { display: none; }
-  .hib-c2__lead-go { display: grid !important; }
-  .hib-c2__item { flex-basis: 132px; }
-  .hib-c2__close { left: 6px; bottom: 12px; height: 22px; gap: 4px; padding: 0 7px 0 5px; font-size: 10px; }
+  .hib-c2__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct, .ct-photo img { transition: none; }
+  .ct:hover, .ct:hover .ct-photo img { transform: none; }
 }
 `;
-// Cierre propio de cada lote (regla de Vendo mis cosas: cada lote con su día y hora, sin agrupar). Muestra fija, mismo orden que VMC_COSAS.
-// ponytail: fechas escritas a mano; vendrán del lote real cuando haya datos.
-const VMC_COSAS_CIERRE: readonly { hoy: boolean; txt: string }[] = [
-  { hoy: true, txt: "Cierra hoy 11:00am" }, { hoy: true, txt: "Cierra hoy 4:30pm" }, { hoy: false, txt: "Cierra 03/12" },
-  { hoy: true, txt: "Cierra hoy 7:00pm" }, { hoy: false, txt: "Cierra 04/12" }, { hoy: false, txt: "Cierra 03/12" },
-  { hoy: false, txt: "Cierra 05/12" }, { hoy: true, txt: "Cierra hoy 9:00pm" },
-];
 function VendoMisCosasRail2(): JSX.Element {
-  const rail = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState({ start: true, end: false, left: 0, width: 100 });
-  const sync = useCallback(() => {
-    const el = rail.current;
-    if (!el) return;
-    const max = el.scrollWidth - el.clientWidth;
-    const width = (el.clientWidth / el.scrollWidth) * 100;
-    setPos({ start: el.scrollLeft < 4, end: el.scrollLeft >= max - 4, width, left: max > 0 ? (el.scrollLeft / max) * (100 - width) : 0 });
-  }, []);
-  useEffect(() => {
-    sync();
-    window.addEventListener("resize", sync);
-    return () => window.removeEventListener("resize", sync);
-  }, [sync]);
-  const go = (dir: 1 | -1) => { const el = rail.current; if (el) el.scrollBy({ left: dir * (el.clientWidth - 160) }); };
+  const now = useSyncExternalStore(noopSubscribe, getCosasNow, getServerCosasNow);
   return (
-    <section aria-label="Vendo Mis Cosas" style={{ boxSizing: "border-box", width: "100%", background: "#ffffff", borderRadius: 16, boxShadow: SHADOW, padding: "0 0 20px", display: "flex", flexDirection: "column", gap: 16, fontFamily: FONT }}>
+    <section aria-label="Vendo Mis Cosas" style={{ boxSizing: "border-box", width: "100%", background: "#ffffff", borderRadius: 16, boxShadow: SHADOW, padding: "0 0 24px", display: "flex", flexDirection: "column", gap: 20, fontFamily: FONT }}>
       <style>{VMC_COSAS2_CSS}</style>
       <header className="hib-lots-head" style={{ boxSizing: "border-box", flex: "none", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, height: 68, padding: "0 24px", borderBottom: "1px solid #e8ddff" }}>
         <div style={{ display: "grid", gap: 2, minWidth: 0 }}>
           <h3 style={{ margin: 0, fontSize: 16, lineHeight: "20px", fontWeight: 700, letterSpacing: "-0.01em", color: "#3b1782", whiteSpace: "nowrap" }}>Vendo Mis Cosas</h3>
-          <p style={{ margin: 0, fontSize: 12, lineHeight: "16.8px", color: "#6B6878" }}>{VMC_COSAS.length} artículos</p>
+          <p style={{ margin: 0, fontSize: 12, lineHeight: "16.8px", color: "#6B6878" }}>{VMC_COSAS2.length} artículos</p>
         </div>
         <div style={{ flex: "none" }}><ProfileButton className="hib-lots-cta">Ver todo</ProfileButton></div>
       </header>
-      <div className="hib-c2__body">
-        <aside className="hib-c2__lead">
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <h4>¿Dejaste de usarlo?</h4>
-            <p>Publícalo en VMC y recibe propuestas.</p>
-          </div>
-          <div className="hib-c2__lead-cta" style={{ flex: "none" }}><button type="button" className="hib-glass">Publicar</button></div>
-          <a href="#" className="hib-c2__lead-go" aria-label="Publicar" style={{ display: "none", flex: "none", placeItems: "center", width: 32, height: 32, borderRadius: "50%", background: "#fff", color: "#6b3fe0" }}><Chevron dir="next" /></a>
-        </aside>
-        <div className="hib-c2__main">
-          <div className="hib-c2__railwrap">
-          <button type="button" className="hib-c2__arrow hib-c2__arrow--prev" aria-label="Anteriores" disabled={pos.start} onClick={() => go(-1)}><Chevron dir="prev" /></button>
-          <div ref={rail} className="hib-c2__rail" onScroll={sync}>
-            {VMC_COSAS.map(([name, img], i) => (
-              <a key={img} href="#" className="hib-c2__item">
-                <div className="hib-c2__media">
-                  <img src={`/demo/vendo-mis-cosas/${img}.jpg`} alt={name} loading="lazy" />
-                  <span className={`hib-c2__close${VMC_COSAS_CIERRE[i].hoy ? " hib-c2__close--hoy" : ""}`}>
-                    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden><circle cx="6" cy="6" r="5" fill="currentColor" opacity="0.22" /><path d="M6 3.2V6l1.9 1.2" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                    {VMC_COSAS_CIERRE[i].txt}
-                  </span>
-                  <span className="hib-cosas__like"><Clike name={name} /></span>
-                </div>
-                <p className="hib-c2__name">{name}</p>
-              </a>
-            ))}
-          </div>
-          <button type="button" className="hib-c2__arrow hib-c2__arrow--next" aria-label="Siguientes" disabled={pos.end} onClick={() => go(1)}><Chevron dir="next" /></button>
-          </div>
-          <div className="hib-c2__track" aria-hidden><span className="hib-c2__thumb" style={{ left: `${pos.left}%`, width: `${pos.width}%` }} /></div>
-        </div>
+      <div className="hib-c2__grid">
+        {VMC_COSAS2.map((a) => (
+          <a key={a.img} href="#" className="ct" aria-label={`Ver detalle de ${a.name}`}>
+            <div className="ct-photo">
+              <img src={`/demo/vendo-mis-cosas/${a.img}.jpg`} alt={a.name} loading="lazy" />
+              <span className="ct-seal" aria-hidden={!now}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+                  <circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />
+                </svg>
+                {now ? cierreLabel(closeAt(a, now), now) : "Cierra"}
+              </span>
+              <span className="ct-fav"><Clike name={a.name} /></span>
+            </div>
+            <div className="ct-body"><h4 className="ct-name">{a.name}</h4></div>
+          </a>
+        ))}
       </div>
     </section>
   );
@@ -1170,7 +1146,7 @@ const COSAS_VIEWS: { id: CosasView; label: string; hint: string }[] = [
   { id: "linea", label: "V1 · con línea", hint: "Foto y nombre, línea cyan de Negociable abajo" },
   { id: "sin-linea", label: "V1 · sin línea", hint: "Foto y nombre, sin línea" },
   { id: "borde", label: "V1 · borde cian", hint: "Foto y nombre con borde cian (ruta /borde)" },
-  { id: "v2", label: "Variación 2", hint: "Banner Prisma para publicar, línea cian, flechas sobre las fotos y barra de avance" },
+  { id: "v2", label: "Variación 2", hint: "Catálogo de la landing: grid de tarjetas con sello de cierre, corazón y barra cian" },
 ];
 
 // «Vende tu vehículo» (réplica de vmc-index-final-review): dos opciones a la izquierda y el beneficio de
