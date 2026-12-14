@@ -1112,9 +1112,15 @@ function VendoMisCosasRail2(): JSX.Element {
     <section aria-label="Vendo Mis Cosas" style={{ boxSizing: "border-box", width: "100%", background: "#ffffff", borderRadius: 16, boxShadow: SHADOW, padding: "0 0 20px", display: "flex", flexDirection: "column", gap: 16, fontFamily: FONT }}>
       <style>{VMC_COSAS2_CSS}</style>
       <header className="hib-lots-head" style={{ boxSizing: "border-box", flex: "none", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, height: 68, padding: "0 24px", borderBottom: "1px solid #e8ddff" }}>
-        <div style={{ display: "grid", gap: 2, minWidth: 0 }}>
-          <h3 style={{ margin: 0, fontSize: 16, lineHeight: "20px", fontWeight: 700, letterSpacing: "-0.01em", color: "#3b1782", whiteSpace: "nowrap" }}>Vendo Mis Cosas</h3>
-          <p style={{ margin: 0, fontSize: 12, lineHeight: "16.8px", color: "#6B6878" }}>{VMC_COSAS.length} artículos</p>
+        <div style={{ display: "flex", alignItems: "center", gap: 14, minWidth: 0 }}>
+          {/* Logo como el de las tiendas (Autoplan, Mapfre): casilla 56 × 44 con la ficha de la marca. */}
+          <span style={{ flex: "none", display: "grid", placeItems: "center", width: 56, height: 44, padding: "6px 8px", boxSizing: "border-box", borderRadius: 8, border: "1px solid #e8ddff", background: "#fff" }}>
+            <img src="/demo/marcas/vendo-mis-cosas.svg" alt="" style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", display: "block" }} />
+          </span>
+          <div style={{ display: "grid", gap: 2, minWidth: 0 }}>
+            <h3 style={{ margin: 0, fontSize: 16, lineHeight: "20px", fontWeight: 700, letterSpacing: "-0.01em", color: "#3b1782", whiteSpace: "nowrap" }}>Vendo Mis Cosas</h3>
+            <p style={{ margin: 0, fontSize: 12, lineHeight: "16.8px", color: "#6B6878" }}>{VMC_COSAS.length} artículos</p>
+          </div>
         </div>
         <div style={{ flex: "none" }}><ProfileButton className="hib-lots-cta">Ver todo</ProfileButton></div>
       </header>

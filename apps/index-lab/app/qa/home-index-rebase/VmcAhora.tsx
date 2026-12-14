@@ -76,6 +76,11 @@ function initState(scenario: string, speed: number, design = DEFAULT_DESIGN): Fe
   const nextAd = plan.find((e, i) => i >= k && isAd(e)) ?? plan.find(isAd);
   if (inBacklog > 0) items.unshift(...items.splice(inBacklog, 1));
   else if (inBacklog < 0 && nextAd) items.unshift({ ...nextAd, uid: `${nextAd.key}#open` } as Shown);
+  // Vista previa de Vendo Mis Cosas: al abrir, una de sus publicaciones va segunda (justo después de la publicidad).
+  const cosa = plan.find((e) => e.kind === "cosa");
+  const ci = items.findIndex((e) => e.kind === "cosa");
+  if (ci > 1) items.splice(1, 0, ...items.splice(ci, 1));
+  else if (ci < 0 && cosa) items.splice(1, 0, { ...cosa, uid: `${cosa.key}#open` } as Shown);
   items.forEach((e, i) => { e.at = -i * GAP_MS; });
   return { scenario: s.id, speed, day: 0, inv: buildInventory(s.V, s.N), plan, items, next: plan.length ? k % plan.length : 0, now: 0, lastAt: 0, seq: 1,
     skip: {}, real: 0, skipped: 0, design };
@@ -605,7 +610,7 @@ export default function VmcAhora({ view, live = true, more = false, x = false, h
               <li key={e.uid} className={`va-x${enter(i)}`}>
                 <Avatar who={t.author} size={40} />
                 <div style={{ minWidth: 0 }}>
-                  <div className="va-x__head"><b>{t.author}</b><Verified /><span>{handle(t.author)} · {when(t, s.design, agoShort(s.now - e.at))}</span></div>
+                  <div className="va-x__head"><b>{t.author}</b>{t.person ? null : <Verified />}<span>{handle(t.author)} · {when(t, s.design, agoShort(s.now - e.at))}</span></div>
                   <button type="button" className="va-x__more" aria-label="Más opciones">{Ico.more}</button>
                   <Body t={t} kind={e.kind} d={s.design} x />
                 </div>
@@ -630,7 +635,7 @@ export default function VmcAhora({ view, live = true, more = false, x = false, h
               <li key={e.uid} className={`va-post${enter(i)}`}>
                 <div className="va-post__rail"><Avatar who={t.author} size={32} /><span className="va-post__line" /></div>
                 <div className="va-post__main">
-                  <div className="va-post__head"><b>{t.author}</b><Verified /><span>{when(t, s.design, ago(s.now - e.at))}</span></div>
+                  <div className="va-post__head"><b>{t.author}</b>{t.person ? null : <Verified />}<span>{when(t, s.design, ago(s.now - e.at))}</span></div>
                   <Body t={t} kind={e.kind} d={s.design} />
                 </div>
               </li>
@@ -662,7 +667,7 @@ export default function VmcAhora({ view, live = true, more = false, x = false, h
                 {s.design.tags === "con" ? <span className="va-item__pill" style={{ "--k": t.color } as CSSProperties}>{t.pill}</span> : null}
                 <p className="va-item__title">{t.mode && o ? o.lot : t.title}</p>
                 {t.mode && o?.price ? <b className="va-item__value">{o.price}</b> : null}
-                <span className="va-item__meta"><span className="va-item__who">{t.author}</span><Verified />
+                <span className="va-item__meta"><span className="va-item__who">{t.author}</span>{t.person ? null : <Verified />}
                   <span>· {ago(s.now - e.at)}{t.mode ? ` · ${countLabel(t)}` : ""}{t.views ? ` · ${s.design.views === "completo" ? fmtFull(t.views) : fmtViews(t.views)} ${s.design.views === "texto" ? viewsWord(t.views) : t.views === 1 ? "visita" : "visitas"}` : ""}</span></span>
               </div>
             </li>

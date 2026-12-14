@@ -146,11 +146,12 @@ export function valorizaciones(V: number, N: number, day = 0): { min: number; lo
 /** Publicaciones simuladas de Vendo Mis Cosas en el feed, con la foto del artículo (catálogo de muestra de la landing).
  *  Independientes del inventario de autos: salen aunque no haya ofertas. Mockup hasta conectar las publicaciones reales. */
 export const COSAS_PER_DAY = 4;
-export const COSAS: { name: string; img: string; city: string }[] = [
-  { name: "PS5", img: "ps5", city: "Lima" }, { name: "iPhone 17", img: "iphone-17", city: "Lima" },
-  { name: "Nintendo Switch Lite", img: "nintendo-switch-lite", city: "Arequipa" }, { name: "Macbook Pro", img: "macbook-pro", city: "Lima" },
-  { name: "Televisor Samsung", img: "televisor-samsung", city: "Trujillo" }, { name: "Lavadora LG", img: "lavadora-lg", city: "Lima" },
-  { name: "Refrigerador LG", img: "refrigerador-lg", city: "Piura" }, { name: "Cocina Bosch", img: "cocina-bosch", city: "Lima" },
+/** `who`: quien publica (nombre ficticio, nombre e inicial): el post llega de una persona, no de VMC. */
+export const COSAS: { name: string; img: string; city: string; who: string }[] = [
+  { name: "PS5", img: "ps5", city: "Lima", who: "Carla M." }, { name: "iPhone 17", img: "iphone-17", city: "Lima", who: "Diego R." },
+  { name: "Nintendo Switch Lite", img: "nintendo-switch-lite", city: "Arequipa", who: "Lucía P." }, { name: "Macbook Pro", img: "macbook-pro", city: "Lima", who: "Jorge V." },
+  { name: "Televisor Samsung", img: "televisor-samsung", city: "Trujillo", who: "Andrea T." }, { name: "Lavadora LG", img: "lavadora-lg", city: "Lima", who: "Renato C." },
+  { name: "Refrigerador LG", img: "refrigerador-lg", city: "Piura", who: "Milagros S." }, { name: "Cocina Bosch", img: "cocina-bosch", city: "Lima", who: "Kevin Q." },
 ];
 
 // Artículos del blog, con una portada de los banners de VMC (fondo morado, para que el botón de vidrio se lea encima).
@@ -273,7 +274,9 @@ export function checkPlan(plan: PlanEntry[]): { promoRun: number; propNear: numb
 
 // ─── Textos ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 export type EntryText = {
-  author: string; title: string; detail: string; pill: string; color: string; imageSrc?: string;
+  author: string; title: string;
+  /** El autor es una persona (Vendo Mis Cosas): sin sello de verificado. */
+  person?: boolean; detail: string; pill: string; color: string; imageSrc?: string;
   /** Publicación de una oferta (nueva o rotación), con los datos de la detail card: «vivo» → me gusta · participantes ·
    *  visitas · compartir; «negociable» → me gusta · negociaciones · visitas · compartir. Sin `mode`, solo compartir. */
   mode?: Mode; likes?: number; count?: number;
@@ -344,9 +347,9 @@ function describeEntry(e: PlanEntry, inv: Offer[]): Omit<EntryText, "views"> {
       // Por privacidad, sin el usuario ni el monto. Sin foto, como la propuesta simulada: este auto no existe.
       return { author: "VMC", title: `Se valorizó un ${e.lot} en VMC`, detail: "¿Cuánto vale el tuyo?", pill: "Valorización", color: COLORS.morado, cta: "Valorizar" };
     case "cosa": {
-      // Por privacidad, sin el usuario que publica. La foto del artículo va siempre, con un botón para publicar lo propio.
+      // Post de la persona que publicó (nombre e inicial), con la foto del artículo y un botón para publicar lo propio.
       const c = COSAS[e.cosa ?? 0];
-      return { author: "Vendo Mis Cosas", title: `Nueva publicación en Vendo Mis Cosas: ${c.name}`, detail: `${c.city} · Recibe propuestas`,
+      return { author: c.who, person: true, title: `Publicó en Vendo Mis Cosas: ${c.name}`, detail: `${c.city} · Recibe propuestas`,
         pill: "Vendo Mis Cosas", color: COLORS.negociable, imageSrc: `/demo/vendo-mis-cosas/${c.img}.jpg`, cta: "Publicar lo mío" };
     }
     case "ad-cosas":
