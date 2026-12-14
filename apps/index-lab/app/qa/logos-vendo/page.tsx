@@ -12,6 +12,13 @@ const FLAT_OPTIONS = [
   { id: "d-caja-gruesa", name: "Caja abierta · trazo grueso", why: "Líneas más gruesas para que se lea a 32 px en la cabecera y el avatar." },
   { id: "d-caja-blanca", name: "Caja abierta · solo blanco", why: "Sin lavanda: violeta y blanco puro, lo más sobrio." },
 ];
+// Su par para Vendo Mi Carro, mismo orden y tratamiento.
+const CARRO_OPTIONS = [
+  { id: "d-carro-plana", name: "Vendo Mi Carro · plana", why: "Par de la 1: auto con la misma etiqueta, lavanda en ventanas y etiqueta." },
+  { id: "d-carro-simple", name: "Vendo Mi Carro · más simple", why: "Par de la 2." },
+  { id: "d-carro-gruesa", name: "Vendo Mi Carro · trazo grueso", why: "Par de la 3." },
+  { id: "d-carro-blanca", name: "Vendo Mi Carro · solo blanco", why: "Par de la 4." },
+];
 // Ronda 3 («muy simple»): mismo violeta y blanco, con degradé, profundidad y un acento lavanda.
 const RICH_OPTIONS = [
   { id: "c-etiqueta-caja", name: "Etiqueta + caja", why: "La etiqueta de precio con la caja de lo que vendes: dice «vendo mis cosas» sin texto." },
@@ -42,13 +49,13 @@ const Icon = ({ id, size, round = "22%" }: { id: string; size: number; round?: s
   </span>
 );
 
-function Header({ logo }: { logo: ReactNode }): JSX.Element {
+function Header({ logo, carro = false }: { logo: ReactNode; carro?: boolean }): JSX.Element {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 14, height: 68, padding: "0 20px", background: "#fff", borderRadius: 16, boxShadow: "rgba(0,0,0,0.05) 0 2px 10px" }}>
       <span style={{ flex: "none", display: "grid", placeItems: "center", width: 56, height: 44, padding: "6px 8px", boxSizing: "border-box", borderRadius: 8, border: "1px solid #e8ddff", background: "#fff" }}>{logo}</span>
       <div style={{ display: "grid", gap: 2, minWidth: 0 }}>
-        <b style={{ fontSize: 16, lineHeight: "20px", color: "#3b1782", whiteSpace: "nowrap" }}>Vendo Mis Cosas</b>
-        <span style={{ fontSize: 12, color: "#6B6878" }}>8 artículos</span>
+        <b style={{ fontSize: 16, lineHeight: "20px", color: "#3b1782", whiteSpace: "nowrap" }}>{carro ? "Vendo Mi Carro" : "Vendo Mis Cosas"}</b>
+        <span style={{ fontSize: 12, color: "#6B6878" }}>{carro ? "5 autos" : "8 artículos"}</span>
       </div>
     </div>
   );
@@ -67,7 +74,7 @@ function Grid({ list }: { list: { id: string; name: string; why: string }[] }): 
               <span style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "#6B6878" }}><Icon id={id} size={32} round="50%" />Avatar en VMC ahora</span>
             </div>
           </div>
-          <div style={{ padding: 12, borderRadius: 16, background: "#F6F4FB" }}><Header logo={<Icon id={id} size={32} round="7px" />} /></div>
+          <div style={{ padding: 12, borderRadius: 16, background: "#F6F4FB" }}><Header logo={<Icon id={id} size={32} round="7px" />} carro={id.includes("carro")} /></div>
         </section>
       ))}
     </div>
@@ -84,6 +91,8 @@ export default function LogosVendoPage(): JSX.Element {
         </header>
         <h2 style={{ margin: "8px 0 0", fontSize: 18, color: "#3B1782" }}>Ronda 4 · Caja abierta + etiqueta, con menos sombra</h2>
         <Grid list={FLAT_OPTIONS} />
+        <h2 style={{ margin: "16px 0 0", fontSize: 18, color: "#3B1782" }}>Ronda 4 · su par para Vendo Mi Carro</h2>
+        <Grid list={CARRO_OPTIONS} />
         <h2 style={{ margin: "16px 0 0", fontSize: 18, color: "#3B1782" }}>Ronda 3 · violeta y blanco, con más detalle</h2>
         <Grid list={RICH_OPTIONS} />
         <h2 style={{ margin: "16px 0 0", fontSize: 18, color: "#3B1782" }}>Ronda 2 · estilo VMC: violeta y símbolo solo en blanco</h2>

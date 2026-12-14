@@ -57,4 +57,12 @@ for (const [V, N] of [[0, 0], [8, 2], [15, 15]]) {
 }
 assert.notDeepEqual(planDay(8, 2, 0).filter((e) => e.kind === "cosa").map((e) => e.cosa), planDay(8, 2, 1).filter((e) => e.kind === "cosa").map((e) => e.cosa));
 assert.ok(planDay(8, 2).some((e) => e.kind === "ad-cosas"), "la publicidad de Vendo Mis Cosas entra en la rotación");
+{ // Julio 14/12: autor por CUU, «Publicó un X» + GanaYa US$; y propuestas recibidas por artículos.
+  const inv = buildInventory(8, 2), plan = planDay(8, 2);
+  const c = describe(plan.find((e) => e.kind === "cosa"), inv);
+  assert.match(c.author, /^CUU \d+$/); assert.match(c.title, /^Publicó una? .+/); assert.match(c.detail, /^GanaYa US\$ [\d,]+ · .+ · Recibe propuestas$/);
+  const cp = plan.filter((e) => e.kind === "cosa-propuesta");
+  assert.equal(cp.length, 4);
+  for (const e of cp) assert.match(describe(e, inv).imageSrc ?? "", /^\/demo\/vendo-mis-cosas\//);
+}
 console.log("OK · Vendo Mis Cosas en el feed");

@@ -81,6 +81,11 @@ function initState(scenario: string, speed: number, design = DEFAULT_DESIGN): Fe
   const ci = items.findIndex((e) => e.kind === "cosa");
   if (ci > 1) items.splice(1, 0, ...items.splice(ci, 1));
   else if (ci < 0 && cosa) items.splice(1, 0, { ...cosa, uid: `${cosa.key}#open` } as Shown);
+  // Y tercera, una propuesta recibida por un artículo de Vendo Mis Cosas.
+  const cp = plan.find((e) => e.kind === "cosa-propuesta");
+  const cpi = items.findIndex((e) => e.kind === "cosa-propuesta");
+  if (cpi > 2) items.splice(2, 0, ...items.splice(cpi, 1));
+  else if (cpi < 0 && cp) items.splice(2, 0, { ...cp, uid: `${cp.key}#open` } as Shown);
   items.forEach((e, i) => { e.at = -i * GAP_MS; });
   return { scenario: s.id, speed, day: 0, inv: buildInventory(s.V, s.N), plan, items, next: plan.length ? k % plan.length : 0, now: 0, lastAt: 0, seq: 1,
     skip: {}, real: 0, skipped: 0, design };
@@ -164,7 +169,8 @@ export function previewValorizacion(): void {
 
 /** Control de QA: pone arriba una publicación de Vendo Mis Cosas (otro artículo en cada clic). Vista previa: no descuenta nada. */
 export function previewCosa(): void {
-  state = push(state, { key: `prev-c${state.seq}`, min: 0, kind: "cosa", cosa: state.seq % COSAS.length, mock: true });
+  // Alterna publicación y propuesta recibida.
+  state = push(state, { key: `prev-c${state.seq}`, min: 0, kind: state.seq % 2 ? "cosa" : "cosa-propuesta", cosa: state.seq % COSAS.length, mock: true });
   emit();
 }
 
@@ -416,6 +422,11 @@ const TICKER_CSS = `
 function Avatar({ who, size = 32 }: { who: string; size?: number }): JSX.Element {
   const logo = LOGO[who];
   const vmc = who === "VMC" || who === "Blog VMC";
+  if (who.startsWith("CUU")) return ( // ponytail: usuario sin nickname aún, silueta genérica en vez de iniciales
+    <span className="va-av" style={{ width: size, height: size }}><span className="va-av__in" style={{ background: "#EEE8FF" }}>
+      <svg viewBox="0 0 24 24" width="60%" height="60%" fill="#3B1782" aria-hidden><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0z" /></svg>
+    </span></span>
+  );
   const initials = who === "SubasCars" ? "SC" : who.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   return (
     <span className="va-av" style={{ width: size, height: size }}>
@@ -518,8 +529,11 @@ const highlight = (title: string, on: boolean) => (on
 /** Fotos: las ofertas (nuevas y en rotación) llevan siempre la suya; la propuesta, solo si es real; el blog, su portada. */
 function Body({ t, kind, d, x = false }: { t: EntryText; kind: PlanEntry["kind"]; d: FeedDesign; x?: boolean }): JSX.Element {
   // El detalle va en negrita y en negro (el color del tipo queda en los íconos y las insignias).
-  const text = <p className={x ? "va-x__text" : "va-post__text"} style={{ "--k": t.color } as CSSProperties}>
-    {highlight(t.title, Boolean(t.mode) || kind === "propuesta")}.{t.detail ? <> <em>{t.detail}</em></> : null}</p>;
+  const c = kind === "cosa" ? t.detail.split(" · ") : null;
+  const text = c ? <p className={x ? "va-x__text" : "va-post__text"}>{t.title.split(" ").slice(0, 2).join(" ")} <strong className="va-hl">{t.title.split(" ").slice(2).join(" ")}</strong><br />
+    <strong className="va-hl">{c[0]}</strong> · {c[1]}<br />{c[2]}</p>
+    : <p className={x ? "va-x__text" : "va-post__text"} style={{ "--k": t.color } as CSSProperties}>
+    {highlight(t.title, Boolean(t.mode) || kind === "propuesta")}{kind === "cosa-propuesta" ? "" : "."}{t.detail ? <> <em>{t.detail}</em></> : null}</p>;
   if (t.ad) {
     return (
       <>
@@ -533,7 +547,7 @@ function Body({ t, kind, d, x = false }: { t: EntryText; kind: PlanEntry["kind"]
   return (
     <>
       {d.tags === "con" ? <span className="va-tag" style={{ "--k": t.color } as CSSProperties}>{t.pill}</span> : null}
-      {kind === "propuesta" && t.imageSrc ? <div className="va-prop">{text}<img src={t.imageSrc} alt="" /></div> : text}
+      {(kind === "propuesta" || kind === "cosa-propuesta") && t.imageSrc ? <div className="va-prop">{text}<img src={t.imageSrc} alt="" /></div> : text}
       {/* El blog lleva siempre su portada con el botón de vidrio encima, como la publicidad. */}
       {(kind === "blog" || kind === "cosa") && t.imageSrc
         ? <span className="va-post__media va-ad__media"><img src={t.imageSrc} alt="" style={{ objectPosition: t.imagePos }} /><button type="button" className="va-glass">{t.cta}</button></span>
@@ -696,7 +710,7 @@ export function VmcAhoraQa(): JSX.Element {
   const n = (k: PlanEntry["kind"][]) => s.plan.filter((e) => k.includes(e.kind)).length;
   const rows: [string, number][] = [
     ["Rotación del inventario", n(["rotacion"])], ["Propuestas enviadas · mockup", n(["propuesta"])], ["Nuevas ofertas", n(["nueva", "nueva-subascars"])],
-    ["Registros · mockup", n(["registro"])], ["Valorizaciones · mockup", n(["valorizacion"])], ["Vendo Mis Cosas · mockup", n(["cosa"])], ["Publicidad", n(["ad-valoriza", "ad-publica", "ad-cosas"])], ["Blog", n(["blog"])],
+    ["Registros · mockup", n(["registro"])], ["Valorizaciones · mockup", n(["valorizacion"])], ["Vendo Mis Cosas · mockup", n(["cosa"])], ["Propuestas a Vendo Mis Cosas · mockup", n(["cosa-propuesta"])], ["Publicidad", n(["ad-valoriza", "ad-publica", "ad-cosas"])], ["Blog", n(["blog"])],
   ];
   return (
     <div className="hib-switch va-qa" role="group" aria-label="VMC ahora · reloj">

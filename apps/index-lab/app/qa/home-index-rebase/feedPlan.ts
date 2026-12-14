@@ -18,7 +18,7 @@ export type Offer = {
   /** Negociaciones que ya tenía al empezar el día (solo negociables publicadas antes de hoy). */
   base: number;
 };
-export type Kind = "nueva" | "nueva-subascars" | "registro" | "valorizacion" | "cosa" | "ad-valoriza" | "ad-publica" | "ad-cosas" | "propuesta" | "blog" | "rotacion";
+export type Kind = "nueva" | "nueva-subascars" | "registro" | "valorizacion" | "cosa" | "cosa-propuesta" | "ad-valoriza" | "ad-publica" | "ad-cosas" | "propuesta" | "blog" | "rotacion";
 export type PlanEntry = {
   key: string; min: number; kind: Kind; offerId?: number;
   /** Negociaciones de la oferta en ese momento (las propuestas reales del día van sumando). */
@@ -33,7 +33,7 @@ export type PlanEntry = {
   cosa?: number;
 };
 /** Entradas que por ahora son mockups. Las demás muestran datos reales: ofertas publicadas, publicidad y blog de VMC. */
-export const MOCK_KINDS: readonly Kind[] = ["propuesta", "registro", "valorizacion", "cosa"];
+export const MOCK_KINDS: readonly Kind[] = ["propuesta", "registro", "valorizacion", "cosa", "cosa-propuesta"];
 
 export const DAY_START = 9 * 60;
 export const DAY_MIN = 15 * 60;
@@ -87,7 +87,7 @@ export function counts(V: number, N: number, day = 0): Counts {
   const blog = Math.round(base / 3) + extra;
   const val = valorizaciones(V, N, day).length; // no entra en la actividad: sumarla movería la publicidad ya definida
   const cosas = COSAS_PER_DAY; // como las valorizaciones: no entra en la actividad que fija la publicidad
-  const total = rot + prop + nuevas + reg + val + cosas + promo;
+  const total = rot + prop + nuevas + reg + val + cosas * 2 + promo;
   return {
     V, N, T, nuevas, rot, rotEvery: rot ? DAY_MIN / rot : 0, rotRepeat: rot && T - nuevas ? rot / Math.min(T - nuevas, 30) : 0,
     prop, propEvery: prop ? DAY_MIN / prop : 0, reg, val, cosas, ads: promo - blog, blog, promo, total, promoShare: promo / total,
@@ -146,12 +146,16 @@ export function valorizaciones(V: number, N: number, day = 0): { min: number; lo
 /** Publicaciones simuladas de Vendo Mis Cosas en el feed, con la foto del artículo (catálogo de muestra de la landing).
  *  Independientes del inventario de autos: salen aunque no haya ofertas. Mockup hasta conectar las publicaciones reales. */
 export const COSAS_PER_DAY = 4;
-/** `who`: quien publica (nombre ficticio, nombre e inicial): el post llega de una persona, no de VMC. */
-export const COSAS: { name: string; img: string; city: string; who: string }[] = [
-  { name: "PS5", img: "ps5", city: "Lima", who: "Carla M." }, { name: "iPhone 17", img: "iphone-17", city: "Lima", who: "Diego R." },
-  { name: "Nintendo Switch Lite", img: "nintendo-switch-lite", city: "Arequipa", who: "Lucía P." }, { name: "Macbook Pro", img: "macbook-pro", city: "Lima", who: "Jorge V." },
-  { name: "Televisor Samsung", img: "televisor-samsung", city: "Trujillo", who: "Andrea T." }, { name: "Lavadora LG", img: "lavadora-lg", city: "Lima", who: "Renato C." },
-  { name: "Refrigerador LG", img: "refrigerador-lg", city: "Piura", who: "Milagros S." }, { name: "Cocina Bosch", img: "cocina-bosch", city: "Lima", who: "Kevin Q." },
+/** `who`: quien publica, por su CUU (código de usuario; luego irá el nickname). Precio en US$ de GanaYa. */
+export const COSAS: { name: string; art: "un" | "una"; img: string; city: string; who: string; price: number }[] = [
+  { name: "PlayStation 5", art: "un", img: "ps5", city: "Lima", who: "CUU 104582", price: 350 },
+  { name: "iPhone 17", art: "un", img: "iphone-17", city: "Lima", who: "CUU 98317", price: 750 },
+  { name: "Nintendo Switch Lite", art: "un", img: "nintendo-switch-lite", city: "Arequipa", who: "CUU 112406", price: 140 },
+  { name: "MacBook Pro", art: "una", img: "macbook-pro", city: "Lima", who: "CUU 87125", price: 1200 },
+  { name: "Televisor Samsung", art: "un", img: "televisor-samsung", city: "Trujillo", who: "CUU 120933", price: 380 },
+  { name: "Lavadora LG", art: "una", img: "lavadora-lg", city: "Lima", who: "CUU 76540", price: 300 },
+  { name: "Refrigerador LG", art: "un", img: "refrigerador-lg", city: "Piura", who: "CUU 101278", price: 450 },
+  { name: "Cocina Bosch", art: "una", img: "cocina-bosch", city: "Lima", who: "CUU 93861", price: 280 },
 ];
 
 // Artículos del blog, con una portada de los banners de VMC (fondo morado, para que el botón de vidrio se lea encima).
@@ -233,6 +237,8 @@ export function planDay(V: number, N: number, day = 0): PlanEntry[] {
   spread(c.reg, 0.3).forEach((min, i) => out.push({ key: `u${i}`, min, kind: "registro", mock: true }));
   valorizaciones(V, N, day).forEach(({ min, lot }, i) => out.push({ key: `z${i}`, min, kind: "valorizacion", lot, mock: true }));
   spread(COSAS_PER_DAY, 0.4).forEach((min, i) => out.push({ key: `c${i}`, min, kind: "cosa", cosa: (day * COSAS_PER_DAY + i) % COSAS.length, mock: true }));
+  // Y las mismas cantidades de propuestas recibidas por artículos de Vendo Mis Cosas (a otros artículos del día).
+  spread(COSAS_PER_DAY, 0.7).forEach((min, i) => out.push({ key: `cp${i}`, min, kind: "cosa-propuesta", cosa: (day * COSAS_PER_DAY + i + 2) % COSAS.length, mock: true }));
   // Las publicidades rotan entre tres: Valoriza tu auto, Publica tu auto y Publica tus cosas.
   const AD_KINDS: Kind[] = ["ad-valoriza", "ad-publica", "ad-cosas"];
   spread(c.ads, 0.18).forEach((min, i) => out.push({ key: `a${i}`, min, kind: AD_KINDS[i % 3] }));
@@ -347,10 +353,17 @@ function describeEntry(e: PlanEntry, inv: Offer[]): Omit<EntryText, "views"> {
       // Por privacidad, sin el usuario ni el monto. Sin foto, como la propuesta simulada: este auto no existe.
       return { author: "VMC", title: `Se valorizó un ${e.lot} en VMC`, detail: "¿Cuánto vale el tuyo?", pill: "Valorización", color: COLORS.morado, cta: "Valorizar" };
     case "cosa": {
-      // Post de la persona que publicó (nombre e inicial), con la foto del artículo y un botón para publicar lo propio.
+      // Post de quien publicó (su CUU), con la foto del artículo y un botón para publicar lo propio. Texto de Julio (14/12):
+      // «Publicó un **PlayStation 5** / **GanaYa US$ 350** · Lima / Recibe propuestas»; Body lo arma en tres líneas.
       const c = COSAS[e.cosa ?? 0];
-      return { author: c.who, person: true, title: `Publicó en Vendo Mis Cosas: ${c.name}`, detail: `${c.city} · Recibe propuestas`,
+      return { author: c.who, person: true, title: `Publicó ${c.art} ${c.name}`, detail: `GanaYa US$ ${c.price.toLocaleString("en-US")} · ${c.city} · Recibe propuestas`,
         pill: "Vendo Mis Cosas", color: COLORS.negociable, imageSrc: `/demo/vendo-mis-cosas/${c.img}.jpg`, cta: "Publicar lo mío" };
+    }
+    case "cosa-propuesta": {
+      // Como la propuesta a una oferta: de VMC, sin el usuario que la envió, con la foto chica del artículo.
+      const c = COSAS[e.cosa ?? 0];
+      return { author: "VMC", title: "Se ha enviado una propuesta a", detail: `${c.name} · GanaYa US$ ${c.price.toLocaleString("en-US")} · Recibe propuestas`,
+        pill: "Propuesta enviada", color: COLORS.negociable, imageSrc: `/demo/vendo-mis-cosas/${c.img}.jpg` };
     }
     case "ad-cosas":
       return { author: "VMC", title: "¿Dejaste de usarlo? Publícalo en VMC", detail: "Vende lo que ya no usas y recibe propuestas.", pill: "Publicidad",
