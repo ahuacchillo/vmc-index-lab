@@ -1065,6 +1065,9 @@ ${GLASS_CSS}
 .hib-c2__lead > * { position: relative; }
 .hib-c2__lead h4 { margin: 0; font-size: 16px; line-height: 1.2; font-weight: 800; letter-spacing: -0.01em; text-shadow: rgba(20,0,60,0.35) 0 1px 6px; }
 .hib-c2__lead p { margin: 4px 0 0; font-size: 12px; line-height: 1.4; color: rgba(255,255,255,0.9); text-shadow: rgba(20,0,60,0.35) 0 1px 6px; }
+/* Vendo Mi Carro: foto clara, velo más fuerte arriba para que el titular se lea. */
+.hib-c2__lead--carro { background: #3B1782 url(/banners/vmc/vende-auto.jpg) 38% center / cover no-repeat; }
+.hib-c2__lead--carro::before { background: linear-gradient(180deg, rgba(34,0,92,0.85) 0%, rgba(34,0,92,0.35) 42%, rgba(34,0,92,0) 62%, rgba(34,0,92,0.6) 100%); }
 .hib-c2__main { display: grid; gap: 12px; min-width: 0; }
 .hib-c2__rail { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; padding: 2px 2px 4px; }
 .hib-c2__rail::-webkit-scrollbar { display: none; }
@@ -1087,12 +1090,28 @@ ${GLASS_CSS}
   .hib-c2__lead::before { background: linear-gradient(90deg, #3B1782 0%, #3B1782 52%, rgba(59,23,130,0) 72%); }
   .hib-c2__lead h4 { font-size: 17px; }
   .hib-c2__lead p { margin-top: 3px; font-size: 13px; line-height: 1.35; }
+  .hib-c2__lead--carro { background: #3B1782 url(/banners/vmc/vende-auto.jpg) right -40px center / auto 150% no-repeat; }
   .hib-c2__lead-cta { display: none; }
   .hib-c2__lead-go { display: inline-flex !important; }
   .hib-c2__item { flex-basis: 132px; }
 }
 `;
+// Vendo Mi Carro (mock pedido por Julio, 14/12): la misma sección que Vendo Mis Cosas V2, con autos de personas.
+const VMC_CARROS: { name: string; src: string }[] = [
+  { name: "Toyota Camry 2021", src: "/demo/vehicles/autoplan-sedan.png" }, { name: "Kia Rio 2020", src: "/demo/vehicles/mapfre-rio.png" },
+  { name: "Hyundai Tucson 2021", src: "/demo/vehicles/mapfre-tucson.png" }, { name: "Kia Sportage 2020", src: "/demo/vehicles/autoplan-suv.png" },
+  { name: "Toyota Yaris 2022", src: "/demo/vehicles/autoplan-yaris.png" }, { name: "Jac Refine 2022", src: "/demo/vehicles/autoplan-refine.png" },
+  { name: "Toyota Hilux 2020", src: "/demo/vehicles/autoplan-pickup.png" }, { name: "Hyundai Grand i10 2021", src: "/demo/vehicles/autoplan-grand-i10.png" },
+];
 function VendoMisCosasRail2(): JSX.Element {
+  return <VendoRail title="Vendo Mis Cosas" logo="/demo/marcas/vendo-mis-cosas-caja.png" unit="artículos" lead={["¿Dejaste de usarlo?", "Publícalo en VMC y recibe propuestas."]}
+    items={VMC_COSAS.map(([name, img]) => ({ name, src: `/demo/vendo-mis-cosas/${img}.jpg` }))} />;
+}
+function VendoMiCarroRail(): JSX.Element {
+  return <VendoRail title="Vendo Mi Carro" logo="/demo/marcas/vendo-mi-carro-auto.png" unit="autos" lead={["¿Vendes tu auto?", "Publícalo en VMC y recibe propuestas."]}
+    leadBg items={VMC_CARROS} />;
+}
+function VendoRail({ title, logo, unit, lead, leadBg, items }: { title: string; logo: string; unit: string; lead: [string, string]; leadBg?: boolean; items: { name: string; src: string }[] }): JSX.Element {
   const rail = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState({ start: true, end: false, left: 0, width: 100 });
   const sync = useCallback(() => {
@@ -1109,26 +1128,26 @@ function VendoMisCosasRail2(): JSX.Element {
   }, [sync]);
   const go = (dir: 1 | -1) => { const el = rail.current; if (el) el.scrollBy({ left: dir * (el.clientWidth - 160) }); };
   return (
-    <section aria-label="Vendo Mis Cosas" style={{ boxSizing: "border-box", width: "100%", background: "#ffffff", borderRadius: 16, boxShadow: SHADOW, padding: "0 0 20px", display: "flex", flexDirection: "column", gap: 16, fontFamily: FONT }}>
+    <section aria-label={title} style={{ boxSizing: "border-box", width: "100%", background: "#ffffff", borderRadius: 16, boxShadow: SHADOW, padding: "0 0 20px", display: "flex", flexDirection: "column", gap: 16, fontFamily: FONT }}>
       <style>{VMC_COSAS2_CSS}</style>
       <header className="hib-lots-head" style={{ boxSizing: "border-box", flex: "none", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, height: 68, padding: "0 24px", borderBottom: "1px solid #e8ddff" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14, minWidth: 0 }}>
           {/* Logo como el de las tiendas (Autoplan, Mapfre): casilla 56 × 44 con la ficha de la marca. */}
           <span style={{ flex: "none", display: "grid", placeItems: "center", width: 56, height: 44, padding: "6px 8px", boxSizing: "border-box", borderRadius: 8, border: "1px solid #e8ddff", background: "#fff" }}>
-            <img src="/demo/marcas/vendo-mis-cosas.svg" alt="" style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", display: "block" }} />
+            <img src={logo} alt="" style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", display: "block" }} />
           </span>
           <div style={{ display: "grid", gap: 2, minWidth: 0 }}>
-            <h3 style={{ margin: 0, fontSize: 16, lineHeight: "20px", fontWeight: 700, letterSpacing: "-0.01em", color: "#3b1782", whiteSpace: "nowrap" }}>Vendo Mis Cosas</h3>
-            <p style={{ margin: 0, fontSize: 12, lineHeight: "16.8px", color: "#6B6878" }}>{VMC_COSAS.length} artículos</p>
+            <h3 style={{ margin: 0, fontSize: 16, lineHeight: "20px", fontWeight: 700, letterSpacing: "-0.01em", color: "#3b1782", whiteSpace: "nowrap" }}>{title}</h3>
+            <p style={{ margin: 0, fontSize: 12, lineHeight: "16.8px", color: "#6B6878" }}>{items.length} {unit}</p>
           </div>
         </div>
         <div style={{ flex: "none" }}><ProfileButton className="hib-lots-cta">Ver todo</ProfileButton></div>
       </header>
       <div className="hib-c2__body">
-        <aside className="hib-c2__lead">
+        <aside className={`hib-c2__lead${leadBg ? " hib-c2__lead--carro" : ""}`}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <h4>¿Dejaste de usarlo?</h4>
-            <p>Publícalo en VMC y recibe propuestas.</p>
+            <h4>{lead[0]}</h4>
+            <p>{lead[1]}</p>
           </div>
           <div className="hib-c2__lead-cta" style={{ flex: "none" }}><button type="button" className="hib-glass">Publicar</button></div>
           <a href="#" className="hib-c2__lead-go" style={{ display: "none", flex: "none", alignItems: "center", gap: 2, height: 32, padding: "0 10px 0 14px", borderRadius: 999, background: "#fff", color: "#3B1782", fontSize: 13, fontWeight: 700, textDecoration: "none" }}>Publicar <Chevron dir="next" /></a>
@@ -1137,10 +1156,10 @@ function VendoMisCosasRail2(): JSX.Element {
           <div className="hib-c2__railwrap">
           <button type="button" className="hib-c2__arrow hib-c2__arrow--prev" aria-label="Anteriores" disabled={pos.start} onClick={() => go(-1)}><Chevron dir="prev" /></button>
           <div ref={rail} className="hib-c2__rail" onScroll={sync}>
-            {VMC_COSAS.map(([name, img]) => (
-              <a key={img} href="#" className="hib-c2__item">
+            {items.map(({ name, src }) => (
+              <a key={src} href="#" className="hib-c2__item">
                 <div className="hib-c2__media">
-                  <img src={`/demo/vendo-mis-cosas/${img}.jpg`} alt={name} loading="lazy" />
+                  <img src={src} alt={name} loading="lazy" />
                   <span className="hib-cosas__like"><Clike name={name} /></span>
                 </div>
                 <p className="hib-c2__name">{name}</p>
@@ -2313,7 +2332,7 @@ export default function HomeIndexBlock({ hideFeed = false, feedSlot = false, onO
         </Switches>
       </div>
       <div style={{ position: "relative", width: "100%" }}>
-        {cosasView === "v2" ? <VendoMisCosasRail2 /> : <VendoMisCosasRail deco={cosasView === "sin-linea" ? null : cosasView} />}
+        {cosasView === "v2" ? <div style={{ display: "grid", gap: 16 }}><VendoMisCosasRail2 /><VendoMiCarroRail /></div> : <VendoMisCosasRail deco={cosasView === "sin-linea" ? null : cosasView} />}
         <Switches visible={controls}><ViewSwitch title="Vendo Mis Cosas" suffix="" options={COSAS_VIEWS} value={cosasView} onChange={setCosasView} /></Switches>
       </div>
       <div style={{ position: "relative", width: "100%" }}>
