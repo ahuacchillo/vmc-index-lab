@@ -18,7 +18,7 @@ export type Offer = {
   /** Negociaciones que ya tenía al empezar el día (solo negociables publicadas antes de hoy). */
   base: number;
 };
-export type Kind = "nueva" | "nueva-subascars" | "registro" | "valorizacion" | "cosa" | "cosa-propuesta" | "ad-valoriza" | "ad-publica" | "ad-cosas" | "propuesta" | "blog" | "rotacion";
+export type Kind = "nueva" | "nueva-subascars" | "registro" | "valorizacion" | "cosa" | "cosa-propuesta" | "carro" | "carro-propuesta" | "ad-valoriza" | "ad-publica" | "ad-cosas" | "propuesta" | "blog" | "rotacion";
 export type PlanEntry = {
   key: string; min: number; kind: Kind; offerId?: number;
   /** Negociaciones de la oferta en ese momento (las propuestas reales del día van sumando). */
@@ -33,7 +33,7 @@ export type PlanEntry = {
   cosa?: number;
 };
 /** Entradas que por ahora son mockups. Las demás muestran datos reales: ofertas publicadas, publicidad y blog de VMC. */
-export const MOCK_KINDS: readonly Kind[] = ["propuesta", "registro", "valorizacion", "cosa", "cosa-propuesta"];
+export const MOCK_KINDS: readonly Kind[] = ["propuesta", "registro", "valorizacion", "cosa", "cosa-propuesta", "carro", "carro-propuesta"];
 
 export const DAY_START = 9 * 60;
 export const DAY_MIN = 15 * 60;
@@ -87,7 +87,7 @@ export function counts(V: number, N: number, day = 0): Counts {
   const blog = Math.round(base / 3) + extra;
   const val = valorizaciones(V, N, day).length; // no entra en la actividad: sumarla movería la publicidad ya definida
   const cosas = COSAS_PER_DAY; // como las valorizaciones: no entra en la actividad que fija la publicidad
-  const total = rot + prop + nuevas + reg + val + cosas * 2 + promo;
+  const total = rot + prop + nuevas + reg + val + cosas * 2 + CARROS_PER_DAY * 2 + promo;
   return {
     V, N, T, nuevas, rot, rotEvery: rot ? DAY_MIN / rot : 0, rotRepeat: rot && T - nuevas ? rot / Math.min(T - nuevas, 30) : 0,
     prop, propEvery: prop ? DAY_MIN / prop : 0, reg, val, cosas, ads: promo - blog, blog, promo, total, promoShare: promo / total,
@@ -146,6 +146,14 @@ export function valorizaciones(V: number, N: number, day = 0): { min: number; lo
 /** Publicaciones simuladas de Vendo Mis Cosas en el feed, con la foto del artículo (catálogo de muestra de la landing).
  *  Independientes del inventario de autos: salen aunque no haya ofertas. Mockup hasta conectar las publicaciones reales. */
 export const COSAS_PER_DAY = 4;
+export const CARROS_PER_DAY = 2;
+/** Vendo Mi Carro (mock pedido por Julio, 14/12): mismo post que Vendo Mis Cosas, con autos de personas. */
+export const CARROS: { name: string; img: string; city: string; who: string; price: number }[] = [
+  { name: "Toyota Camry 2021", img: "/demo/vehicles/autoplan-sedan.png", city: "Lima", who: "CUU 105734", price: 13900 },
+  { name: "Kia Rio 2020", img: "/demo/vehicles/mapfre-rio.png", city: "Arequipa", who: "CUU 99208", price: 6300 },
+  { name: "Hyundai Tucson 2021", img: "/demo/vehicles/mapfre-tucson.png", city: "Lima", who: "CUU 114651", price: 11400 },
+  { name: "Kia Sportage 2020", img: "/demo/vehicles/autoplan-suv.png", city: "Trujillo", who: "CUU 90377", price: 8450 },
+];
 /** `who`: quien publica, por su CUU (código de usuario; luego irá el nickname). Precio en US$ de GanaYa. */
 export const COSAS: { name: string; art: "un" | "una"; img: string; city: string; who: string; price: number }[] = [
   { name: "PlayStation 5", art: "un", img: "ps5", city: "Lima", who: "CUU 104582", price: 350 },
@@ -237,6 +245,8 @@ export function planDay(V: number, N: number, day = 0): PlanEntry[] {
   spread(c.reg, 0.3).forEach((min, i) => out.push({ key: `u${i}`, min, kind: "registro", mock: true }));
   valorizaciones(V, N, day).forEach(({ min, lot }, i) => out.push({ key: `z${i}`, min, kind: "valorizacion", lot, mock: true }));
   spread(COSAS_PER_DAY, 0.4).forEach((min, i) => out.push({ key: `c${i}`, min, kind: "cosa", cosa: (day * COSAS_PER_DAY + i) % COSAS.length, mock: true }));
+  spread(CARROS_PER_DAY, 0.5).forEach((min, i) => out.push({ key: `k${i}`, min, kind: "carro", cosa: (day * CARROS_PER_DAY + i) % CARROS.length, mock: true }));
+  spread(CARROS_PER_DAY, 0.8).forEach((min, i) => out.push({ key: `kp${i}`, min, kind: "carro-propuesta", cosa: (day * CARROS_PER_DAY + i + 2) % CARROS.length, mock: true }));
   // Y las mismas cantidades de propuestas recibidas por artículos de Vendo Mis Cosas (a otros artículos del día).
   spread(COSAS_PER_DAY, 0.7).forEach((min, i) => out.push({ key: `cp${i}`, min, kind: "cosa-propuesta", cosa: (day * COSAS_PER_DAY + i + 2) % COSAS.length, mock: true }));
   // Las publicidades rotan entre tres: Valoriza tu auto, Publica tu auto y Publica tus cosas.
@@ -364,6 +374,16 @@ function describeEntry(e: PlanEntry, inv: Offer[]): Omit<EntryText, "views"> {
       const c = COSAS[e.cosa ?? 0];
       return { author: "VMC", title: "Se ha enviado una propuesta a", detail: `${c.name} · GanaYa US$ ${c.price.toLocaleString("en-US")} · Recibe propuestas`,
         pill: "Propuesta enviada", color: COLORS.negociable, imageSrc: `/demo/vendo-mis-cosas/${c.img}.jpg` };
+    }
+    case "carro": {
+      const c = CARROS[e.cosa ?? 0];
+      return { author: c.who, person: true, title: `Publicó un ${c.name}`, detail: `GanaYa US$ ${c.price.toLocaleString("en-US")} · ${c.city} · Recibe propuestas`,
+        pill: "Vendo Mi Carro", color: COLORS.negociable, imageSrc: c.img, cta: "Publicar mi carro" };
+    }
+    case "carro-propuesta": {
+      const c = CARROS[e.cosa ?? 0];
+      return { author: "VMC", title: "Se ha enviado una propuesta a", detail: `${c.name} · GanaYa US$ ${c.price.toLocaleString("en-US")} · Recibe propuestas`,
+        pill: "Propuesta enviada", color: COLORS.negociable, imageSrc: c.img };
     }
     case "ad-cosas":
       return { author: "VMC", title: "¿Dejaste de usarlo? Publícalo en VMC", detail: "Vende lo que ya no usas y recibe propuestas.", pill: "Publicidad",
