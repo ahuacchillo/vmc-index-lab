@@ -48,3 +48,13 @@ assert.ok(!/\$|S\/|\d{4,}/.test(t.title.replace(/20\d\d/, "")), "sin monto");
 
 console.log("OK · avisos al día → veces:", Object.fromEntries([...seen].sort((a, b) => a[0] - b[0])));
 console.log("8 + 2:", valorizaciones(8, 2).map((v) => `${Math.floor(v.min / 60)}:${String(v.min % 60).padStart(2, "0")} ${v.lot}`).join(" · "));
+
+// Vendo Mis Cosas: 4 publicaciones al día (aunque no haya autos), cada una con su foto; los días siguientes cambian de artículo.
+for (const [V, N] of [[0, 0], [8, 2], [15, 15]]) {
+  const cs = planDay(V, N).filter((e) => e.kind === "cosa");
+  assert.equal(cs.length, 4, `4 cosas con ${V} + ${N}`);
+  for (const e of cs) assert.match(describe(e, buildInventory(V, N)).imageSrc ?? "", /^\/demo\/vendo-mis-cosas\/.+\.jpg$/);
+}
+assert.notDeepEqual(planDay(8, 2, 0).filter((e) => e.kind === "cosa").map((e) => e.cosa), planDay(8, 2, 1).filter((e) => e.kind === "cosa").map((e) => e.cosa));
+assert.ok(planDay(8, 2).some((e) => e.kind === "ad-cosas"), "la publicidad de Vendo Mis Cosas entra en la rotación");
+console.log("OK · Vendo Mis Cosas en el feed");

@@ -15,7 +15,7 @@
 import { useSyncExternalStore, useState } from "react";
 import type { CSSProperties, JSX } from "react";
 import {
-  buildInventory, COLORS, counts, DEFAULT_SCENARIO, describe, GAP_S, planDay, SCENARIOS, valLot,
+  buildInventory, COLORS, COSAS, counts, DEFAULT_SCENARIO, describe, GAP_S, planDay, SCENARIOS, valLot,
   type EntryText, type Offer, type PlanEntry,
 } from "./feedPlan";
 
@@ -71,7 +71,7 @@ function initState(scenario: string, speed: number, design = DEFAULT_DESIGN): Fe
   const items = plan.slice(0, k).map((e, i): Shown => ({ ...e, uid: `${e.key}#0`, at: -(k - 1 - i) * GAP_MS })).reverse();
   // Al abrir la página, la primera entrada es siempre una publicidad: la que ya estaba entre las últimas o, si no hay, la
   // próxima del plan. Entra como «Ahora» (sin aviso de nuevo) y no cuenta para los 45 s.
-  const isAd = (e: PlanEntry) => e.kind === "ad-valoriza" || e.kind === "ad-publica";
+  const isAd = (e: PlanEntry) => e.kind === "ad-valoriza" || e.kind === "ad-publica" || e.kind === "ad-cosas";
   const inBacklog = items.findIndex(isAd);
   const nextAd = plan.find((e, i) => i >= k && isAd(e)) ?? plan.find(isAd);
   if (inBacklog > 0) items.unshift(...items.splice(inBacklog, 1));
@@ -154,6 +154,12 @@ export function previewValorizacion(): void {
   const val = state.plan.find((e) => e.kind === "valorizacion");
   if (!val) return;
   state = push(state, { ...val, lot: valLot(state.seq) });
+  emit();
+}
+
+/** Control de QA: pone arriba una publicación de Vendo Mis Cosas (otro artículo en cada clic). Vista previa: no descuenta nada. */
+export function previewCosa(): void {
+  state = push(state, { key: `prev-c${state.seq}`, min: 0, kind: "cosa", cosa: state.seq % COSAS.length, mock: true });
   emit();
 }
 
@@ -524,7 +530,7 @@ function Body({ t, kind, d, x = false }: { t: EntryText; kind: PlanEntry["kind"]
       {d.tags === "con" ? <span className="va-tag" style={{ "--k": t.color } as CSSProperties}>{t.pill}</span> : null}
       {kind === "propuesta" && t.imageSrc ? <div className="va-prop">{text}<img src={t.imageSrc} alt="" /></div> : text}
       {/* El blog lleva siempre su portada con el botón de vidrio encima, como la publicidad. */}
-      {kind === "blog" && t.imageSrc
+      {(kind === "blog" || kind === "cosa") && t.imageSrc
         ? <span className="va-post__media va-ad__media"><img src={t.imageSrc} alt="" style={{ objectPosition: t.imagePos }} /><button type="button" className="va-glass">{t.cta}</button></span>
         : t.mode && t.imageSrc ? <span className="va-post__media"><img src={t.imageSrc} alt="" /></span> : null}
       {kind === "valorizacion" ? <button type="button" className="va-glass va-glass--solid">{t.cta}</button> : null}
@@ -685,7 +691,7 @@ export function VmcAhoraQa(): JSX.Element {
   const n = (k: PlanEntry["kind"][]) => s.plan.filter((e) => k.includes(e.kind)).length;
   const rows: [string, number][] = [
     ["Rotación del inventario", n(["rotacion"])], ["Propuestas enviadas · mockup", n(["propuesta"])], ["Nuevas ofertas", n(["nueva", "nueva-subascars"])],
-    ["Registros · mockup", n(["registro"])], ["Valorizaciones · mockup", n(["valorizacion"])], ["Publicidad", n(["ad-valoriza", "ad-publica"])], ["Blog", n(["blog"])],
+    ["Registros · mockup", n(["registro"])], ["Valorizaciones · mockup", n(["valorizacion"])], ["Vendo Mis Cosas · mockup", n(["cosa"])], ["Publicidad", n(["ad-valoriza", "ad-publica", "ad-cosas"])], ["Blog", n(["blog"])],
   ];
   return (
     <div className="hib-switch va-qa" role="group" aria-label="VMC ahora · reloj">
@@ -695,6 +701,7 @@ export function VmcAhoraQa(): JSX.Element {
       <ul aria-label={`Plan del día: ${s.plan.length} entradas`}>{rows.map(([k, v]) => <li key={k} style={{ display: "contents" }}><span>{k}</span><b>{v}</b></li>)}</ul>
       <button type="button" onClick={simulateRealAction}><b>Simular acción real</b><small style={{ margin: 0 }}>Entra ya, reinicia los {GAP_S} s y descuenta un mockup</small></button>
       <button type="button" onClick={previewValorizacion} disabled={!n(["valorizacion"])} style={{ marginTop: 6 }}><b>Ver valorización ahora</b><small style={{ margin: 0 }}>{n(["valorizacion"]) ? "Cada clic, otro auto arriba del feed; no descuenta nada del plan" : "Sin ofertas no hay valorizaciones"}</small></button>
+      <button type="button" onClick={previewCosa} style={{ marginTop: 6 }}><b>Ver publicación de Vendo Mis Cosas</b><small style={{ margin: 0 }}>Cada clic, otro artículo arriba del feed, con su foto</small></button>
       {s.real ? <small>Reales: {s.real} · mockups descontados: {s.skipped}{s.real > s.skipped ? ` (${s.real - s.skipped} por descontar)` : ""}</small> : null}
       <small>Plan del día: {s.plan.length} entradas de 9:00 a 24:00, reproducidas cada {GAP_S} s. Ver escenarios.pdf.</small>
       <style>{QA_CSS}</style>

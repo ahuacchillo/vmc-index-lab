@@ -18,7 +18,7 @@ export type Offer = {
   /** Negociaciones que ya tenía al empezar el día (solo negociables publicadas antes de hoy). */
   base: number;
 };
-export type Kind = "nueva" | "nueva-subascars" | "registro" | "valorizacion" | "ad-valoriza" | "ad-publica" | "propuesta" | "blog" | "rotacion";
+export type Kind = "nueva" | "nueva-subascars" | "registro" | "valorizacion" | "cosa" | "ad-valoriza" | "ad-publica" | "ad-cosas" | "propuesta" | "blog" | "rotacion";
 export type PlanEntry = {
   key: string; min: number; kind: Kind; offerId?: number;
   /** Negociaciones de la oferta en ese momento (las propuestas reales del día van sumando). */
@@ -29,9 +29,11 @@ export type PlanEntry = {
   code?: number;
   /** Valorización simulada: el auto del aviso. */
   lot?: string;
+  /** Publicación simulada de Vendo Mis Cosas: índice en COSAS. */
+  cosa?: number;
 };
 /** Entradas que por ahora son mockups. Las demás muestran datos reales: ofertas publicadas, publicidad y blog de VMC. */
-export const MOCK_KINDS: readonly Kind[] = ["propuesta", "registro", "valorizacion"];
+export const MOCK_KINDS: readonly Kind[] = ["propuesta", "registro", "valorizacion", "cosa"];
 
 export const DAY_START = 9 * 60;
 export const DAY_MIN = 15 * 60;
@@ -71,7 +73,7 @@ export const BLOG_SIN_NEGOCIABLES = 2;
 
 export type Counts = {
   V: number; N: number; T: number; nuevas: number; rot: number; rotEvery: number; rotRepeat: number;
-  prop: number; propEvery: number; reg: number; val: number; ads: number; blog: number; promo: number; total: number; promoShare: number;
+  prop: number; propEvery: number; reg: number; val: number; cosas: number; ads: number; blog: number; promo: number; total: number; promoShare: number;
 };
 export function counts(V: number, N: number, day = 0): Counts {
   const T = V + N;
@@ -84,10 +86,11 @@ export function counts(V: number, N: number, day = 0): Counts {
   const promo = base + extra;
   const blog = Math.round(base / 3) + extra;
   const val = valorizaciones(V, N, day).length; // no entra en la actividad: sumarla movería la publicidad ya definida
-  const total = rot + prop + nuevas + reg + val + promo;
+  const cosas = COSAS_PER_DAY; // como las valorizaciones: no entra en la actividad que fija la publicidad
+  const total = rot + prop + nuevas + reg + val + cosas + promo;
   return {
     V, N, T, nuevas, rot, rotEvery: rot ? DAY_MIN / rot : 0, rotRepeat: rot && T - nuevas ? rot / Math.min(T - nuevas, 30) : 0,
-    prop, propEvery: prop ? DAY_MIN / prop : 0, reg, val, ads: promo - blog, blog, promo, total, promoShare: promo / total,
+    prop, propEvery: prop ? DAY_MIN / prop : 0, reg, val, cosas, ads: promo - blog, blog, promo, total, promoShare: promo / total,
   };
 }
 
@@ -139,6 +142,17 @@ export function valorizaciones(V: number, N: number, day = 0): { min: number; lo
     out.push({ min, lot: valLot(day * VAL_SLOTS + out.length) });
   }
 }
+// ─── Vendo Mis Cosas (vista previa) ──────────────────────────────────────────────────────────────────────────────────
+/** Publicaciones simuladas de Vendo Mis Cosas en el feed, con la foto del artículo (catálogo de muestra de la landing).
+ *  Independientes del inventario de autos: salen aunque no haya ofertas. Mockup hasta conectar las publicaciones reales. */
+export const COSAS_PER_DAY = 4;
+export const COSAS: { name: string; img: string; city: string }[] = [
+  { name: "PS5", img: "ps5", city: "Lima" }, { name: "iPhone 17", img: "iphone-17", city: "Lima" },
+  { name: "Nintendo Switch Lite", img: "nintendo-switch-lite", city: "Arequipa" }, { name: "Macbook Pro", img: "macbook-pro", city: "Lima" },
+  { name: "Televisor Samsung", img: "televisor-samsung", city: "Trujillo" }, { name: "Lavadora LG", img: "lavadora-lg", city: "Lima" },
+  { name: "Refrigerador LG", img: "refrigerador-lg", city: "Piura" }, { name: "Cocina Bosch", img: "cocina-bosch", city: "Lima" },
+];
+
 // Artículos del blog, con una portada de los banners de VMC (fondo morado, para que el botón de vidrio se lea encima).
 // Regla (27/10): cada banner muestra una foto distinta; ni el blog ni los anuncios repiten las del hero ni las del banner secundario.
 export const BLOG = [
@@ -181,7 +195,7 @@ function interleave(offers: Offer[]): Offer[] {
 }
 
 const spread = (k: number, phase: number): number[] => Array.from({ length: k }, (_, i) => DAY_START + ((i + phase) * DAY_MIN) / k);
-export const isPromo = (k: Kind): boolean => k === "ad-valoriza" || k === "ad-publica" || k === "blog";
+export const isPromo = (k: Kind): boolean => k === "ad-valoriza" || k === "ad-publica" || k === "ad-cosas" || k === "blog";
 
 /** Plan del día (9:00–24:00) ordenado por hora. */
 export function planDay(V: number, N: number, day = 0): PlanEntry[] {
@@ -217,7 +231,10 @@ export function planDay(V: number, N: number, day = 0): PlanEntry[] {
   });
   spread(c.reg, 0.3).forEach((min, i) => out.push({ key: `u${i}`, min, kind: "registro", mock: true }));
   valorizaciones(V, N, day).forEach(({ min, lot }, i) => out.push({ key: `z${i}`, min, kind: "valorizacion", lot, mock: true }));
-  spread(c.ads, 0.18).forEach((min, i) => out.push({ key: `a${i}`, min, kind: i % 2 ? "ad-publica" : "ad-valoriza" }));
+  spread(COSAS_PER_DAY, 0.4).forEach((min, i) => out.push({ key: `c${i}`, min, kind: "cosa", cosa: (day * COSAS_PER_DAY + i) % COSAS.length, mock: true }));
+  // Las publicidades rotan entre tres: Valoriza tu auto, Publica tu auto y Publica tus cosas.
+  const AD_KINDS: Kind[] = ["ad-valoriza", "ad-publica", "ad-cosas"];
+  spread(c.ads, 0.18).forEach((min, i) => out.push({ key: `a${i}`, min, kind: AD_KINDS[i % 3] }));
   spread(c.blog, 0.75).forEach((min, i) => out.push({ key: `b${i}`, min, kind: "blog", blog: i % BLOG.length }));
   out.sort((x, y) => x.min - y.min);
 
@@ -281,7 +298,7 @@ function viewsModel(e: PlanEntry, o: Offer | undefined): [start: number, cap: nu
   const h = hash(e.key);
   if (e.kind === "rotacion" && o) return [30 + (h % 31), o.viewsCap, 360]; // la oferta ya era conocida: 30–60 al salir
   if ((e.kind === "nueva" || e.kind === "nueva-subascars") && o) return [0, o.viewsCap, 360]; // recién publicada: 0
-  if (e.kind === "ad-valoriza" || e.kind === "ad-publica") return [8 + (h % 8), 120 + (h % 180), 240];
+  if (e.kind === "ad-valoriza" || e.kind === "ad-publica" || e.kind === "ad-cosas") return [8 + (h % 8), 120 + (h % 180), 240];
   if (e.kind === "blog") return [5 + (h % 8), 80 + (h % 120), 300];
   return [0, 40 + (h % 160), 180]; // propuestas, registros y valorizaciones
 }
@@ -326,6 +343,15 @@ function describeEntry(e: PlanEntry, inv: Offer[]): Omit<EntryText, "views"> {
     case "valorizacion":
       // Por privacidad, sin el usuario ni el monto. Sin foto, como la propuesta simulada: este auto no existe.
       return { author: "VMC", title: `Se valorizó un ${e.lot} en VMC`, detail: "¿Cuánto vale el tuyo?", pill: "Valorización", color: COLORS.morado, cta: "Valorizar" };
+    case "cosa": {
+      // Por privacidad, sin el usuario que publica. La foto del artículo va siempre, con un botón para publicar lo propio.
+      const c = COSAS[e.cosa ?? 0];
+      return { author: "Vendo Mis Cosas", title: `Nueva publicación en Vendo Mis Cosas: ${c.name}`, detail: `${c.city} · Recibe propuestas`,
+        pill: "Vendo Mis Cosas", color: COLORS.negociable, imageSrc: `/demo/vendo-mis-cosas/${c.img}.jpg`, cta: "Publicar lo mío" };
+    }
+    case "ad-cosas":
+      return { author: "VMC", title: "¿Dejaste de usarlo? Publícalo en VMC", detail: "Vende lo que ya no usas y recibe propuestas.", pill: "Publicidad",
+        color: COLORS.promo, imageSrc: "/demo/vendo-mis-cosas/banner-laptop.jpg", imagePos: "50% 45%", cta: "Publicar", ad: true };
     case "ad-valoriza":
       return { author: "VMC", title: "Valoriza tu auto en VMC", detail: "Descubre cuánto vale tu auto en minutos, gratis.", pill: "Publicidad",
         color: COLORS.promo, imageSrc: "/banners/vmc/valoriza-auto.jpg", imagePos: "75% 30%", cta: "Valorizar", ad: true };
