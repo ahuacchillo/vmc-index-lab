@@ -1065,9 +1065,6 @@ ${GLASS_CSS}
 .hib-c2__lead > * { position: relative; }
 .hib-c2__lead h4 { margin: 0; font-size: 16px; line-height: 1.2; font-weight: 800; letter-spacing: -0.01em; text-shadow: rgba(20,0,60,0.35) 0 1px 6px; }
 .hib-c2__lead p { margin: 4px 0 0; font-size: 12px; line-height: 1.4; color: rgba(255,255,255,0.9); text-shadow: rgba(20,0,60,0.35) 0 1px 6px; }
-/* Vendo Mi Carro: foto clara, velo más fuerte arriba para que el titular se lea. */
-.hib-c2__lead--carro { background: #3B1782 url(/banners/vmc/vende-auto.jpg) 38% center / cover no-repeat; }
-.hib-c2__lead--carro::before { background: linear-gradient(180deg, rgba(34,0,92,0.85) 0%, rgba(34,0,92,0.35) 42%, rgba(34,0,92,0) 62%, rgba(34,0,92,0.6) 100%); }
 .hib-c2__main { display: grid; gap: 12px; min-width: 0; }
 .hib-c2__rail { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; padding: 2px 2px 4px; }
 .hib-c2__rail::-webkit-scrollbar { display: none; }
@@ -1090,28 +1087,16 @@ ${GLASS_CSS}
   .hib-c2__lead::before { background: linear-gradient(90deg, #3B1782 0%, #3B1782 52%, rgba(59,23,130,0) 72%); }
   .hib-c2__lead h4 { font-size: 17px; }
   .hib-c2__lead p { margin-top: 3px; font-size: 13px; line-height: 1.35; }
-  .hib-c2__lead--carro { background: #3B1782 url(/banners/vmc/vende-auto.jpg) right -40px center / auto 150% no-repeat; }
   .hib-c2__lead-cta { display: none; }
   .hib-c2__lead-go { display: inline-flex !important; }
   .hib-c2__item { flex-basis: 132px; }
 }
 `;
-// Vendo Mi Carro (mock pedido por Julio, 14/12): la misma sección que Vendo Mis Cosas V2, con autos de personas.
-const VMC_CARROS: { name: string; src: string }[] = [
-  { name: "Toyota Camry 2021", src: "/demo/vehicles/autoplan-sedan.png" }, { name: "Kia Rio 2020", src: "/demo/vehicles/mapfre-rio.png" },
-  { name: "Hyundai Tucson 2021", src: "/demo/vehicles/mapfre-tucson.png" }, { name: "Kia Sportage 2020", src: "/demo/vehicles/autoplan-suv.png" },
-  { name: "Toyota Yaris 2022", src: "/demo/vehicles/autoplan-yaris.png" }, { name: "Jac Refine 2022", src: "/demo/vehicles/autoplan-refine.png" },
-  { name: "Toyota Hilux 2020", src: "/demo/vehicles/autoplan-pickup.png" }, { name: "Hyundai Grand i10 2021", src: "/demo/vehicles/autoplan-grand-i10.png" },
-];
 function VendoMisCosasRail2(): JSX.Element {
   return <VendoRail title="Vendo Mis Cosas" logo="/demo/marcas/vendo-mis-cosas-caja.png" unit="artículos" lead={["¿Dejaste de usarlo?", "Publícalo en VMC y recibe propuestas."]}
     items={VMC_COSAS.map(([name, img]) => ({ name, src: `/demo/vendo-mis-cosas/${img}.jpg` }))} />;
 }
-function VendoMiCarroRail(): JSX.Element {
-  return <VendoRail title="Vendo Mi Carro" logo="/demo/marcas/vendo-mi-carro-auto.png" unit="autos" lead={["¿Vendes tu auto?", "Publícalo en VMC y recibe propuestas."]}
-    leadBg items={VMC_CARROS} />;
-}
-function VendoRail({ title, logo, unit, lead, leadBg, items }: { title: string; logo: string; unit: string; lead: [string, string]; leadBg?: boolean; items: { name: string; src: string }[] }): JSX.Element {
+function VendoRail({ title, logo, unit, lead, items }: { title: string; logo: string; unit: string; lead: [string, string]; items: { name: string; src: string }[] }): JSX.Element {
   const rail = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState({ start: true, end: false, left: 0, width: 100 });
   const sync = useCallback(() => {
@@ -1144,7 +1129,7 @@ function VendoRail({ title, logo, unit, lead, leadBg, items }: { title: string; 
         <div style={{ flex: "none" }}><ProfileButton className="hib-lots-cta">Ver todo</ProfileButton></div>
       </header>
       <div className="hib-c2__body">
-        <aside className={`hib-c2__lead${leadBg ? " hib-c2__lead--carro" : ""}`}>
+        <aside className="hib-c2__lead">
           <div style={{ flex: 1, minWidth: 0 }}>
             <h4>{lead[0]}</h4>
             <p>{lead[1]}</p>
@@ -1693,11 +1678,23 @@ const MAPFRE_LOTS: LotData[] = [
   { name: "Volkswagen Tiguan", year: 2020, price: "US$ 13,200", variant: "live", imageSrc: "/demo/vehicles/autoplan-yaris.png",
     kind: "SUV", photos: 14, km: "41,000 km", transmission: "Automática", fuel: "Gasolina", seats: 7, city: "Lima" },
 ];
-type Store = { name: string; logo: string; lots: LotData[]; total: number };
+type Store = { name: string; logo: string; lots: LotData[]; total: number; unit?: string };
 const STORES: Store[] = [
   { name: "Autoplan", logo: "/demo/empresas/autoplan.png", lots: LOTS, total: 9 },
   { name: "Mapfre", logo: "/demo/empresas/mapfre.png", lots: MAPFRE_LOTS, total: 9 },
 ];
+// Vendo Mi Carro (Julio, 14/12): reemplaza a SubasCars con su misma sección de tienda; autos de personas que reciben propuestas.
+const CARRO = (name: string, year: number, imageSrc: string, kind: string, transmission: string, fuel: string, city: string, km: string): LotData =>
+  ({ name, year, variant: "negotiable", negLabel: "Recibe propuestas", imageSrc, kind, photos: 7, km, transmission, fuel, seats: 5, city });
+const VENDO_MI_CARRO: Store = { name: "Vendo Mi Carro", logo: "/demo/marcas/vendo-mi-carro-auto.png", unit: "ofertas", total: 7, lots: [
+  CARRO("Hyundai Tucson", 2018, "/demo/vehicles/mapfre-tucson.png", "SUV", "Automática", "Gasolina", "Lima", "68,000 km"),
+  CARRO("Toyota Camry", 2021, "/demo/vehicles/autoplan-sedan.png", "Sedán", "Automática", "Gasolina", "Arequipa", "32,500 km"),
+  CARRO("Kia Rio", 2020, "/demo/vehicles/mapfre-rio.png", "Sedán", "Mecánica", "Gasolina", "Lima", "54,000 km"),
+  CARRO("Kia Sportage", 2020, "/demo/vehicles/autoplan-suv.png", "SUV", "Automática", "Dual GNV", "Lima", "61,200 km"),
+  CARRO("Toyota Hilux", 2020, "/demo/vehicles/autoplan-pickup.png", "Camioneta", "Mecánica", "Diésel", "Arequipa", "88,000 km"),
+  CARRO("Toyota Yaris", 2022, "/demo/vehicles/autoplan-yaris.png", "Hatchback", "Mecánica", "Gasolina", "Trujillo", "27,400 km"),
+  CARRO("Jac Refine", 2022, "/demo/vehicles/autoplan-refine.png", "Van", "Mecánica", "Gasolina", "Lima", "45,800 km"),
+] };
 
 const CAR_LOTS = ["Hyundai Grand i10", "Toyota Agya", "Kia Sportage", "Kia Rio", "Toyota Hilux", "Nissan Versa"];
 
@@ -1861,7 +1858,7 @@ function LotsSection({ view, card, store }: { view: LotsView; card: CardStyle; s
           </span>
           <div style={{ display: "grid", gap: 2, minWidth: 0 }}>
             <h3 style={{ margin: 0, fontSize: 16, lineHeight: "20px", fontWeight: 700, letterSpacing: "-0.01em", color: "#3b1782", whiteSpace: "nowrap" }}>{store.name}</h3>
-            <p style={{ margin: 0, fontSize: 12, lineHeight: "16.8px", color: "#6B6878" }}>{count} oportunidades</p>
+            <p style={{ margin: 0, fontSize: 12, lineHeight: "16.8px", color: "#6B6878" }}>{count} {store.unit ?? "oportunidades"}</p>
           </div>
         </div>
         <div style={{ flex: "none" }}><ProfileButton className="hib-lots-cta" aria-label="Ver todo el lote"><span>Ver todo</span><span>el lote</span></ProfileButton></div>
@@ -2332,7 +2329,7 @@ export default function HomeIndexBlock({ hideFeed = false, feedSlot = false, onO
         </Switches>
       </div>
       <div style={{ position: "relative", width: "100%" }}>
-        {cosasView === "v2" ? <div style={{ display: "grid", gap: 16 }}><VendoMisCosasRail2 /><VendoMiCarroRail /></div> : <VendoMisCosasRail deco={cosasView === "sin-linea" ? null : cosasView} />}
+        {cosasView === "v2" ? <div style={{ display: "grid", gap: 16 }}><VendoMisCosasRail2 /><LotsSection view={lotsView} card={cardStyle} store={VENDO_MI_CARRO} /></div> : <VendoMisCosasRail deco={cosasView === "sin-linea" ? null : cosasView} />}
         <Switches visible={controls}><ViewSwitch title="Vendo Mis Cosas" suffix="" options={COSAS_VIEWS} value={cosasView} onChange={setCosasView} /></Switches>
       </div>
       <div style={{ position: "relative", width: "100%" }}>
