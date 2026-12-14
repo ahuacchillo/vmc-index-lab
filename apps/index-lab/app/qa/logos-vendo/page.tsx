@@ -8,9 +8,10 @@ import type { JSX, ReactNode } from "react";
 // Ronda 3 («muy simple»): mismo violeta y blanco, con degradé, profundidad y un acento lavanda.
 const RICH_OPTIONS = [
   { id: "c-etiqueta-caja", name: "Etiqueta + caja", why: "La etiqueta de precio con la caja de lo que vendes: dice «vendo mis cosas» sin texto." },
-  { id: "c-bolsa-martillo", name: "Bolsa + martillo", why: "Bolsa de compras con el martillo de subasta: venta y el ADN de subastas de VMC." },
-  { id: "c-mano-oferta", name: "Mano + propuesta", why: "Una mano ofrece la etiqueta y llega un globo: publicas y recibes propuestas." },
-  { id: "c-etiqueta-cosas", name: "Etiqueta con cosas", why: "Celular, lámpara y zapatilla dentro de una etiqueta: «cosas» variadas. Más detalle, se apaga a 32 px." },
+  { id: "c-caja-flecha", name: "Caja que sube", why: "La etiqueta envuelve la caja y una flecha hacia arriba: lo que ya no usas sale a la venta." },
+  { id: "c-caja-abierta", name: "Caja abierta + etiqueta", why: "La caja de mudanza abierta con la etiqueta colgando de la tapa: vaciar la casa y vender." },
+  { id: "c-etiqueta-check", name: "Etiquetas + check", why: "Dos etiquetas con un check: vendido. La silueta más simple, se lee perfecto a 32 px." },
+  { id: "c-caja-globo", name: "Caja + propuesta", why: "La caja con un globo encima: publicas tu artículo y recibes propuestas." },
 ];
 const VMC_OPTIONS = [
   { id: "b-etiqueta", name: "Etiqueta (línea)", why: "La etiqueta de precio en trazo blanco: lo más directo para «esto está a la venta». Liviana y limpia." },
