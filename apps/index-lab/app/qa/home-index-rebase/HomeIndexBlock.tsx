@@ -1102,7 +1102,16 @@ const VMC_COSAS2_CSS = `
   .ct-seal { padding: 4px 8px 4px 6px; font-size: 11px; gap: 4px; }
 }
 @media (max-width: 720px) {
-  .hib-c2__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0 16px; }
+  /* Móvil: carrusel con snap (2 tarjetas + la tercera asomando) en vez de 4 filas apiladas. */
+  .hib-c2__grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: calc((100% - 20px) / 2.15); gap: 10px; padding: 2px 16px 4px;
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .hib-c2__grid::-webkit-scrollbar { display: none; }
+  .hib-c2__grid .ct { scroll-snap-align: start; }
+  .hib-c2__grid .ct:hover { transform: none; }
+  .ct-body { padding: 10px 10px 16px; }
+  .ct-name { min-height: 36px; font-size: 14px; line-height: 18px; }
+  .ct-seal { left: 6px; bottom: 6px; max-width: calc(100% - 12px); padding: 4px 6px 4px 4px; font-size: 10.5px; gap: 3px; letter-spacing: -0.01em; }
+  .ct-seal svg { width: 11px; height: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ct, .ct-photo img { transition: none; }
