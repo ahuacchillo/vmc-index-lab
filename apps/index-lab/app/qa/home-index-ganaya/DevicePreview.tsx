@@ -167,7 +167,7 @@ export default function DevicePreview(): JSX.Element {
   }, [device]);
 
   const choose = (d: Device) => {
-    if (d === "mobile" && device !== "mobile") setSrc(`${window.location.pathname}?opcion=${preset.current}&vista=${mviewRef.current}${feed ? "&feed=1" : ""}&ganaya=${document.documentElement.dataset.gy ?? "1"}`);
+    if (d === "mobile" && device !== "mobile") setSrc(`${window.location.pathname}?opcion=${preset.current}&vista=${mviewRef.current}${feed ? "&feed=1" : ""}`);
     if (d === "desktop") setControls(false);
     setDevice(d);
   };
