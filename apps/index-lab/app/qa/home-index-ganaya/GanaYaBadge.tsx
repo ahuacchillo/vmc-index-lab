@@ -5,8 +5,8 @@ import type { JSX } from "react";
 /** Badge «Ganá Ya» de las ofertas Negociables de Vendo Mis Cosas.
  *  Sale del prototipo de Julio/Aarón (GanaYa-flujo-completo 0ad58d1): nombre «Ganá Ya» y rayo de Material Symbols.
  *  Geometría de la `.offer-pill`: 18 px de alto, radio 999, 9 px, 700, mayúsculas y tracking .07em.
- *  Color (?ganaya): 1 Negociable con brillos (por defecto): el degradado de Negociable #00A9B0 → #3F7FD0 → #6A35D6
- *  con un reflejo arriba y dos destellos chicos (antes era fuego #be3d00 → violeta #6A35D6,
+ *  Color (?ganaya): 1 Negociable (por defecto): el degradado de Negociable #00A9B0 → #3F7FD0 → #6A35D6, sin brillos
+ *  (el dueño los probó y no le gustaron; antes era fuego #be3d00 → violeta #6A35D6,
  *  texto blanco AA en los dos extremos (5.4:1 y 6.9:1). 2 Lila y 3 Lila → naranja; letras y rayo siempre blancos; 0 es el magenta anterior, para comparar.
  *  Animación (?gyanim, v9): con ~12 badges en pantalla, un bucle infinito pelea por la atención (NN/g), así que cada badge
  *  se mueve UNA vez al entrar en pantalla y otra al pasar el mouse por su card; nada en bucle y nada con prefers-reduced-motion.
@@ -27,17 +27,6 @@ export const GANAYA_BADGE_CSS = `
   background: linear-gradient(110deg, var(--gy-a) 0%, var(--gy-m) 45%, var(--gy-b) 100%) 0 0 / 100% 100%;
   box-shadow: rgba(255,255,255,.3) 0 1px 0 inset, var(--gy-glow) 0 2px 6px; text-shadow: rgba(0,0,0,.2) 0 1px 2px;
   --gy-a: #00A9B0; --gy-m: #3F7FD0; --gy-b: #6A35D6; --gy-glow: rgba(63,127,208,.4); }
-/* 1 Negociable con brillos: reflejo arriba y dos destellos de 4 puntas (blancos) a la derecha; titilan una vez al aparecer. */
-:root:not([data-gy]) .gy-badge, :root[data-gy="1"] .gy-badge { padding-right: 13px; }
-:root:not([data-gy]) .gy-badge::before, :root[data-gy="1"] .gy-badge::before { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; z-index: -1;
-  background:
-    radial-gradient(circle at calc(100% - 6px) 30%, #fff 0 .8px, rgba(255,255,255,.6) 1.2px, transparent 2.6px),
-    radial-gradient(circle at calc(100% - 11px) 76%, rgba(255,255,255,.9) 0 .5px, transparent 1.8px),
-    linear-gradient(180deg, rgba(255,255,255,.38), rgba(255,255,255,.08) 48%, transparent 52%); }
-${twice("gy-twinkle", "0%, 100% { opacity: 1; } 30% { opacity: .35; } 55% { opacity: 1; filter: brightness(1.6); }")}
-:root .gy-badge.is-in::before { animation: gy-twinkle-a 1200ms ease-in-out 300ms both; }
-:root :is(${HOVER}) .gy-badge.is-in::before { animation-name: gy-twinkle-b; animation-delay: 0ms; }
-:root.gy-replay .gy-badge::before { animation: none !important; }
 :root[data-gy]:not([data-gy="1"]) .gy-badge { --gy-m: color-mix(in oklab, var(--gy-a), var(--gy-b)); }
 :root[data-gy="0"] .gy-badge { --gy-a: #e0359f; --gy-b: #ff5a5f; --gy-glow: rgba(168,28,116,.35); }
 /* 2 Lila: lila de Destacado #8460e5 → acento #6B48DD; letras y rayo blancos (4.4:1 → 5.6:1, al filo de AA; la sombra de texto ayuda). */
@@ -67,7 +56,7 @@ ${twice("gy-pop", "0% { transform: scale(.6); opacity: 0; } 60% { transform: sca
 ${anim("4", "", "gy-pop", "500ms")}
 
 :root.gy-replay .gy-badge, :root.gy-replay .gy-badge::after, :root.gy-replay .gy-badge svg { animation: none !important; }
-@media (prefers-reduced-motion: reduce) { .gy-badge, .gy-badge::before, .gy-badge::after, .gy-badge svg { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .gy-badge, .gy-badge::after, .gy-badge svg { animation: none !important; } }
 @media (forced-colors: active) { .gy-badge { border: 1px solid CanvasText; } }
 
 .gy-pick { position: fixed; left: 16px; top: 50%; transform: translateY(-50%); z-index: 2147483000; display: grid; gap: 14px; width: 172px; padding: 14px;
@@ -106,7 +95,7 @@ export default function GanaYaBadge({ className = "" }: { className?: string }):
 }
 
 // ponytail: panel temporal para elegir color y animación; se borra cuando el dueño decida.
-const COLORS = [["1", "Negociable con brillos", "linear-gradient(110deg,#00A9B0,#3F7FD0 45%,#6A35D6)"], ["2", "Lila", "linear-gradient(110deg,#8460e5,#6B48DD)"], ["3", "Lila → naranja", "linear-gradient(110deg,#8460e5,#ED8936)"], ["0", "Magenta (anterior)", "linear-gradient(110deg,#e0359f,#ff5a5f)"]];
+const COLORS = [["1", "Negociable", "linear-gradient(110deg,#00A9B0,#3F7FD0 45%,#6A35D6)"], ["2", "Lila", "linear-gradient(110deg,#8460e5,#6B48DD)"], ["3", "Lila → naranja", "linear-gradient(110deg,#8460e5,#ED8936)"], ["0", "Magenta (anterior)", "linear-gradient(110deg,#e0359f,#ff5a5f)"]];
 const ANIMS = [["0", "Sin animación"], ["1", "Destello"], ["2", "Rayo"], ["3", "Degradado vivo"], ["4", "Aparece"]];
 
 const fromUrl = (key: string, list: string[][], def: string) => {
