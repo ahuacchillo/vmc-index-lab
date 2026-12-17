@@ -7,8 +7,8 @@ import GanaYaBadge, { GANAYA_BADGE_CSS } from "./GanaYaBadge";
  *  Marcado y CSS copiados del home en vivo (section.offer-gallery); fotos bajadas a /demo/vendo-mis-cosas/vmc/.
  *  Like y «Ver todo el lote» usan los de Concorde que ya tiene el index.
  *  Cambios sobre producción, solo para Ganá Ya:
- *  - Badge «Ganá Ya» sobre la foto (abajo a la izquierda), separado de las pills de arriba: arriba ya no cabe
- *    («Destacado» + «Recibe propuestas» ya se cortan bajo el corazón en la tarjeta de 292 px).
+ *  - Badge «Ganá Ya» en lugar de la pill «Recibe propuestas» (dueño, 17/12): misma posición y tamaño; las ofertas
+ *    sin Ganá Ya siguen con «Recibe propuestas».
  *  - Las pills del destacado dejan libre el corazón y bajan a una segunda línea si no caben. */
 // ponytail: qué ofertas tienen Ganá Ya es de muestra (4 de 6) para ver las dos variantes; luego vendrá del API.
 const OFFERS = [
@@ -102,7 +102,7 @@ const CSS = `
 .offer-featured__pills { right: 46px; flex-wrap: wrap; }
 .offer-featured__foot { position: absolute; z-index: 2; left: 8px; bottom: 8px; display: flex; align-items: center; gap: 6px; }
 .offer-featured__foot .offer-featured__count { position: static; }
-.offer-row__thumb .gy-badge { position: absolute; z-index: 2; left: 4px; bottom: 4px; }
+.offer-row__main .gy-badge { justify-self: start; }
 .offer-row__foot { margin: 0; }
 ` + GANAYA_BADGE_CSS;
 
@@ -131,10 +131,9 @@ export default function VmcCosasGallery(): JSX.Element {
           <a className="offer-featured__hit" aria-label={`Ver detalle de ${top.name}`} href="#" />
           <div className="offer-featured__media">
             <img src={img(top.id)} alt="" loading="lazy" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
-            <span className="offer-featured__pills"><span className="offer-pill offer-pill--featured">{STAR}Destacado</span>{NEGOTIABLE}</span>
+            <span className="offer-featured__pills"><span className="offer-pill offer-pill--featured">{STAR}Destacado</span>{top.ganaya ? <GanaYaBadge /> : NEGOTIABLE}</span>
             <span className="offer-featured__foot">
               <span className="offer-featured__count">{CAMERA}1/{top.photos}</span>
-              {top.ganaya ? <GanaYaBadge /> : null}
             </span>
           </div>
           <div className="offer-featured__like"><Clike name={top.name} /></div>
@@ -152,11 +151,10 @@ export default function VmcCosasGallery(): JSX.Element {
                 <a className="offer-row__hit" aria-label={`Ver detalle de ${o.name}`} href="#" />
                 <span className="offer-row__thumb">
                   <img src={img(o.id)} alt="" loading="lazy" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
-                  {o.ganaya ? <GanaYaBadge /> : null}
                 </span>
                 <div className="offer-row__like"><Clike name={o.name} size={26} /></div>
                 <div className="offer-row__main">
-                  {NEGOTIABLE}
+                  {o.ganaya ? <GanaYaBadge /> : NEGOTIABLE}
                   <h3 className="offer-row__title">{o.name}</h3>
                   <p className="offer-row__foot">{o.city} · Cierra {o.close}</p>
                 </div>
