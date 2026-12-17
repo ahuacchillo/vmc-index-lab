@@ -5,13 +5,11 @@ import type { JSX } from "react";
 /** Badge «Ganá Ya» de las ofertas Negociables de Vendo Mis Cosas.
  *  Sale del prototipo de Julio/Aarón (GanaYa-flujo-completo 0ad58d1): nombre «Ganá Ya» y rayo de Material Symbols.
  *  Geometría de la `.offer-pill`: 18 px de alto, radio 999, 9 px, 700, mayúsculas y tracking .07em.
- *  Color (?ganaya): 1 Negociable (por defecto): el degradado de Negociable #00A9B0 → #3F7FD0 → #6A35D6, sin brillos
- *  (el dueño los probó y no le gustaron; antes era fuego #be3d00 → violeta #6A35D6,
- *  texto blanco AA en los dos extremos (5.4:1 y 6.9:1). 2 Lila y 3 Lila → naranja; letras y rayo siempre blancos; 0 es el magenta anterior, para comparar.
+ *  Color (elegido por Julio, 17/12): el degradado de Negociable #00A9B0 → #3F7FD0 → #6A35D6, con letras y rayo blancos y sin brillos.
  *  Animación (?gyanim, v9): con ~12 badges en pantalla, un bucle infinito pelea por la atención (NN/g), así que cada badge
  *  se mueve UNA vez al entrar en pantalla y otra al pasar el mouse por su card; nada en bucle y nada con prefers-reduced-motion.
  *  0 Sin animación · 1 Destello: una franja de luz cruza el badge · 2 Rayo: el rayo se carga (crece, brilla y vuelve)
- *  3 Degradado vivo: el fuego recorre el badge hacia el violeta · 4 Aparece: el badge entra con un rebote corto. */
+ *  3 Degradado vivo: el cian recorre el badge hacia el violeta · 4 Aparece: el badge entra con un rebote corto. */
 
 const EASE = "cubic-bezier(.16,1,.3,1)"; // ease-out exponencial
 const HOVER = ".hib-c2__item:hover, .offer-featured:hover, .offer-row:hover";
@@ -27,13 +25,6 @@ export const GANAYA_BADGE_CSS = `
   background: linear-gradient(110deg, var(--gy-a) 0%, var(--gy-m) 45%, var(--gy-b) 100%) 0 0 / 100% 100%;
   box-shadow: rgba(255,255,255,.3) 0 1px 0 inset, var(--gy-glow) 0 2px 6px; text-shadow: rgba(0,0,0,.2) 0 1px 2px;
   --gy-a: #00A9B0; --gy-m: #3F7FD0; --gy-b: #6A35D6; --gy-glow: rgba(63,127,208,.4); }
-:root[data-gy]:not([data-gy="1"]) .gy-badge { --gy-m: color-mix(in oklab, var(--gy-a), var(--gy-b)); }
-:root[data-gy="0"] .gy-badge { --gy-a: #e0359f; --gy-b: #ff5a5f; --gy-glow: rgba(168,28,116,.35); }
-/* 2 Lila: lila de Destacado #8460e5 → acento #6B48DD; letras y rayo blancos (4.4:1 → 5.6:1, al filo de AA; la sombra de texto ayuda). */
-:root[data-gy="2"] .gy-badge { --gy-a: #8460e5; --gy-b: #6B48DD; --gy-glow: rgba(107,72,221,.35); text-shadow: rgba(34,0,92,.35) 0 1px 2px; }
-/* 3 Lila → naranja: lila #8460e5 → naranja Concorde #ED8936 (pedido del dueño, en vez del fuego). Con letras blancas el naranja
-   queda bajo AA (2.4:1); la sombra de texto violeta ayuda a leerlo. */
-:root[data-gy="3"] .gy-badge { --gy-a: #8460e5; --gy-b: #ED8936; --gy-glow: rgba(190,61,0,.3); text-shadow: rgba(34,0,92,.55) 0 1px 2px; }
 .gy-badge svg { position: relative; flex: none; width: 11px; height: 11px; }
 
 /* 1 Destello */
@@ -47,7 +38,7 @@ ${twice("gy-bolt", "0% { transform: none; filter: none; } 35% { transform: scale
 ${anim("2", " svg", "gy-bolt", "650ms")}
 
 /* 3 Degradado vivo: el fondo mide el doble y viaja de una punta a la otra. */
-:root[data-gya="3"] .gy-badge { background-image: linear-gradient(110deg, var(--gy-a), var(--gy-b) 50%, var(--gy-a)); background-size: 200% 100%; }
+:root[data-gya="3"] .gy-badge { background-image: linear-gradient(110deg, var(--gy-a), var(--gy-m) 25%, var(--gy-b) 50%, var(--gy-m) 75%, var(--gy-a)); background-size: 200% 100%; }
 ${twice("gy-flow", "from { background-position: 100% 0; } to { background-position: 0 0; }")}
 ${anim("3", "", "gy-flow", "1400ms")}
 
@@ -94,8 +85,7 @@ export default function GanaYaBadge({ className = "" }: { className?: string }):
   );
 }
 
-// ponytail: panel temporal para elegir color y animación; se borra cuando el dueño decida.
-const COLORS = [["1", "Negociable", "linear-gradient(110deg,#00A9B0,#3F7FD0 45%,#6A35D6)"], ["2", "Lila", "linear-gradient(110deg,#8460e5,#6B48DD)"], ["3", "Lila → naranja", "linear-gradient(110deg,#8460e5,#ED8936)"], ["0", "Magenta (anterior)", "linear-gradient(110deg,#e0359f,#ff5a5f)"]];
+// ponytail: panel temporal para elegir la animación; se borra cuando el dueño decida.
 const ANIMS = [["0", "Sin animación"], ["1", "Destello"], ["2", "Rayo"], ["3", "Degradado vivo"], ["4", "Aparece"]];
 
 const fromUrl = (key: string, list: string[][], def: string) => {
@@ -103,27 +93,22 @@ const fromUrl = (key: string, list: string[][], def: string) => {
   return v && list.some(([id]) => id === v) ? v : def;
 };
 
-/** Lee ?ganaya y ?gyanim, los deja en la URL para compartir el link y vuelve a correr la animación al cambiar.
+/** Lee ?gyanim, los deja en la URL para compartir el link y vuelve a correr la animación al cambiar.
  *  El estado se lee al crearse (no en un efecto): en dev el modo estricto repite los efectos y leería lo ya escrito.
  *  Dentro del iframe del teléfono no se muestra. */
 export function GanaYaPicker(): JSX.Element {
-  const [gy, setGy] = useState(() => fromUrl("ganaya", COLORS, "1"));
   const [gya, setGya] = useState(() => fromUrl("gyanim", ANIMS, "1"));
   const [top, setTop] = useState(false);
   useEffect(() => setTop(window === window.top), []);
   const replay = () => { const r = document.documentElement; r.classList.add("gy-replay"); void r.offsetWidth; r.classList.remove("gy-replay"); };
   useEffect(() => {
-    const r = document.documentElement; r.dataset.gy = gy; r.dataset.gya = gya;
-    const u = new URL(location.href); u.searchParams.set("ganaya", gy); u.searchParams.set("gyanim", gya); history.replaceState(null, "", u);
+    const r = document.documentElement; r.dataset.gya = gya;
+    const u = new URL(location.href); u.searchParams.delete("ganaya"); u.searchParams.set("gyanim", gya); history.replaceState(null, "", u);
     replay();
-  }, [gy, gya]);
+  }, [gya]);
   if (!top) return <></>;
   return (
-    <div className="gy-pick" role="group" aria-label="Propuestas de Ganá Ya">
-      <fieldset>
-        <legend>Color</legend>
-        {COLORS.map(([id, name, c]) => <button key={id} type="button" aria-pressed={gy === id} onClick={() => setGy(id)}><i style={{ background: c }} />{name}</button>)}
-      </fieldset>
+    <div className="gy-pick" role="group" aria-label="Animación de Ganá Ya">
       <fieldset>
         <legend>Animación</legend>
         {ANIMS.map(([id, name]) => <button key={id} type="button" aria-pressed={gya === id} onClick={() => setGya(id)}>{name}</button>)}
