@@ -6,46 +6,76 @@ import type { JSX } from "react";
  *  Sale del prototipo de Julio/Aarón (GanaYa-flujo-completo 0ad58d1):
  *  - nombre escrito igual que en sus docs: «Ganá Ya»;
  *  - ícono «rayo» (el elegido en GanaYaIcon.tsx) redibujado como ícono esmerilado mini del set Vidrio;
- *  - color: 4 opciones con ?ganaya=1..4 (ver GANAYA_BADGE_CSS), distintas del teal de Negociable, el lila de Destacado y el naranja de En Vivo.
- *  Geometría de la `.offer-pill` de vmcsubastas.com: 18 px de alto, radio 999, 9 px, 700, mayúsculas y tracking .07em. */
+ *  - diseño: 4 conceptos con ?ganaya=1..4 (ver GANAYA_BADGE_CSS); alto de 18 px como la `.offer-pill` para no romper la fila. */
 export const GANAYA_BADGE_CSS = `
-/* v4 (17/12): vidrio tipo iOS (Liquid Glass «tinted» + frosted) con colores del sistema y no colores nuevos.
-   Receta: tinte translúcido + backdrop-filter blur/saturate, filo de luz de 1 px arriba, brillo especular en la mitad
-   superior, sombra interna leve abajo, línea de 0,5 px para que el vidrio se vea también sobre blanco y un destello lento.
-   El tinte lleva opacidad suficiente para que el texto pase AA en el peor caso (vidrio sobre blanco puro o negro puro),
-   sin depender del blur. El destello y el especular van detrás del texto (z-index -1 dentro del isolate).
-   La animación corre 3 ciclos y queda quieta; con «reducir movimiento» no hay animación. */
-.gy-badge { position: relative; isolation: isolate; overflow: hidden; box-sizing: border-box;
-  display: inline-flex; align-items: center; gap: 3px; width: max-content; height: 18px; padding: 0 8px 0 4px; border-radius: 999px;
-  color: var(--gy-fg); font-size: 9px; font-weight: 800; line-height: 1; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap;
-  background: var(--gy-tint); -webkit-backdrop-filter: blur(10px) saturate(180%); backdrop-filter: blur(10px) saturate(180%);
-  box-shadow: inset 0 1px 0 var(--gy-rim), inset 0 -1px 1.5px var(--gy-inner), 0 0 0 .5px var(--gy-line), 0 2px 8px var(--gy-drop);
-  text-shadow: var(--gy-ts); }
-.gy-badge::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
-  background: linear-gradient(180deg, rgba(255,255,255,var(--gy-spec)) 0%, rgba(255,255,255,0) 58%); }
-.gy-badge::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
-  background: linear-gradient(100deg, transparent 32%, var(--gy-shine) 50%, transparent 68%); transform: translateX(-140%); }
-.gy-badge svg { flex: none; width: 13px; height: 13px; overflow: visible; }
+/* v4 (17/12): 4 conceptos de diseño (no de color) con dos reglas fijas: colores del sistema y vidrio tipo iOS en línea con los
+   íconos esmerilados. Colores: vault-900 #22005C, vault-800 #2E0F70, vault-700 #3B1782, vault-300 #CFBAFF (tokens Concorde),
+   sólido #5A35C2 / vidrio #B9A6F2 del set Vidrio y su estado naranja #ED8936 / #FFC995. Nada más.
+   Vidrio = tinte translúcido + backdrop-filter blur/saturate, filo de luz de 1 px arriba, especular en la mitad de arriba,
+   sombra interna leve y línea de 0,5 px para que se vea sobre blanco. Los tintes tienen opacidad suficiente para que el texto
+   pase AA en el peor caso (sobre blanco puro o negro puro) sin depender del blur.
+   1 Moneda que asoma: píldora de vidrio claro y la moneda-rayo naranja más grande que la píldora; en minúsculas, la moneda gira al aparecer.
+   2 Cinta: cinta de vidrio naranja con la punta en cola de golondrina, tinta violeta y rayo esmerilado violeta; mayúsculas espaciadas;
+     un destello lento la recorre. Naranja y no violeta para no competir con «Destacado»; la tinta oscura y la cola la separan de «En vivo».
+   3 Sello: sobre la foto solo un sello redondo de vidrio con el rayo (la palabra queda para lectores de pantalla y en el título);
+     en el listado sobre blanco, la palabra en línea sin caja, como «Guest favorite» de Airbnb.
+   4 Dos piezas: cápsula partida, el rayo en vidrio violeta y la palabra en vidrio lila, como una etiqueta compuesta; destello lento.
+   Animación: aparición de 300 ms y un gesto que se repite 3 veces y queda quieto; con «reducir movimiento», nada se mueve. */
+.gy-badge { position: relative; isolation: isolate; overflow: hidden; box-sizing: border-box; display: inline-flex; align-items: center;
+  width: max-content; height: 18px; white-space: nowrap; line-height: 1; font-weight: 800; vertical-align: middle;
+  --gy-solid: #ED8936; --gy-glass: #FFC995; animation: gy-in .3s cubic-bezier(.2,.8,.2,1) .15s backwards; }
+.gy-ico { flex: none; display: block; width: 13px; height: 13px; overflow: visible; }
 .gy-ico-s { fill: var(--gy-solid); } .gy-ico-g { fill: var(--gy-glass); fill-opacity: .72; } .gy-ico-e { fill: none; stroke: #fff; stroke-opacity: .45; stroke-width: 1.5; }
-:root:not([data-gy="4"]) .gy-badge::after { animation: gy-shine 6s cubic-bezier(.4,0,.2,1) 1.2s 3; }
-:root[data-gy="4"] .gy-badge svg { animation: gy-pulse 3s ease-in-out 1.2s 3; }
+/* vidrio: capas comunes. ::before especular, ::after destello; ambos detrás del texto. */
+.gy-glass { -webkit-backdrop-filter: blur(10px) saturate(180%); backdrop-filter: blur(10px) saturate(180%); }
+.gy-badge::before, .gy-badge::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; }
+.gy-badge::before { background: linear-gradient(180deg, rgba(255,255,255,var(--gy-spec, 0)) 0%, rgba(255,255,255,0) 58%); }
+.gy-badge::after { background: linear-gradient(100deg, transparent 32%, var(--gy-shine, transparent) 50%, transparent 68%); transform: translateX(-140%); }
+@keyframes gy-in { from { opacity: 0; transform: translateY(3px) scale(.92); } }
 @keyframes gy-shine { 0% { transform: translateX(-140%); } 30%, 100% { transform: translateX(140%); } }
-@keyframes gy-pulse { 0%, 100% { transform: scale(1); filter: none; } 35% { transform: scale(1.15); filter: drop-shadow(0 0 2.5px #ED8936); } 70% { transform: scale(1); filter: none; } }
-@media (prefers-reduced-motion: reduce) { .gy-badge::after, .gy-badge svg { animation: none !important; } }
-/* Colores solo del sistema: vault-800 #2E0F70, vault-700 #3B1782, vault-900 #22005C, vault-300 #CFBAFF (tokens Concorde),
-   sólido #5A35C2 / vidrio #B9A6F2 de los íconos esmerilados y su estado naranja #ED8936 / #FFC995.
-   Contraste del texto, peor caso (tinte + especular sobre blanco puro o negro puro):
-   1 Vidrio violeta + rayo naranja: tinte vault-800 al 80 %, texto blanco ≥ 5,6:1. El rayo esmerilado naranja lo separa de Destacado.
-   2 Vidrio claro (Clear): blanco al 74 %, texto vault-700 ≥ 7,6:1; sobre blanco lo define la línea violeta de 0,5 px y la sombra.
-   3 Vidrio lila: vault-300 al 80 %, texto vault-900 ≥ 7,6:1.
-   4 Vidrio violeta con filo naranja: como la 1, filo de luz naranja #FFC995 y el rayo que late una vez por ciclo en vez del destello. */
-:root { --gy-tint: rgba(46,15,112,.8); --gy-fg: #fff; --gy-ts: rgba(34,0,92,.5) 0 1px 1px; --gy-rim: rgba(255,255,255,.5); --gy-inner: rgba(34,0,92,.45);
-  --gy-line: rgba(34,0,92,.35); --gy-drop: rgba(46,15,112,.28); --gy-spec: .16; --gy-shine: rgba(255,255,255,.28); --gy-solid: #ED8936; --gy-glass: #FFC995; }
-:root[data-gy="2"] { --gy-tint: rgba(255,255,255,.74); --gy-fg: #3B1782; --gy-ts: rgba(255,255,255,.6) 0 1px 0; --gy-rim: rgba(255,255,255,.95); --gy-inner: rgba(59,23,130,.14);
-  --gy-line: rgba(90,53,194,.4); --gy-drop: rgba(59,23,130,.18); --gy-spec: .5; --gy-shine: rgba(255,255,255,.9); --gy-solid: #5A35C2; --gy-glass: #B9A6F2; }
-:root[data-gy="3"] { --gy-tint: rgba(207,186,255,.8); --gy-fg: #22005C; --gy-ts: rgba(255,255,255,.45) 0 1px 0; --gy-rim: rgba(255,255,255,.85); --gy-inner: rgba(59,23,130,.2);
-  --gy-line: rgba(90,53,194,.45); --gy-drop: rgba(59,23,130,.22); --gy-spec: .4; --gy-shine: rgba(255,255,255,.75); --gy-solid: #5A35C2; --gy-glass: #B9A6F2; }
-:root[data-gy="4"] { --gy-rim: rgba(255,201,149,.95); --gy-line: rgba(237,137,54,.75); --gy-drop: rgba(237,137,54,.25); }
+@keyframes gy-flip { 0%, 30%, 100% { transform: rotateY(0); } 15% { transform: rotateY(180deg); } }
+@keyframes gy-glow { 0%, 100% { transform: scale(1); filter: none; } 30% { transform: scale(1.12); filter: drop-shadow(0 0 3px #ED8936); } 60% { transform: scale(1); filter: none; } }
+
+/* 1 · Moneda que asoma (por defecto) */
+:root:not([data-gy]) .gy-badge, :root[data-gy="1"] .gy-badge {
+  height: 18px; padding: 0 8px 0 0; margin-left: 4px; overflow: visible; border-radius: 999px; gap: 3px;
+  background: rgba(255,255,255,.76); color: #3B1782; font-size: 10px; letter-spacing: .01em;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 1.5px rgba(59,23,130,.14), 0 0 0 .5px rgba(90,53,194,.4), 0 2px 8px rgba(59,23,130,.18);
+  --gy-spec: .5; }
+:root:not([data-gy]) .gy-ico, :root[data-gy="1"] .gy-ico { width: 21px; height: 21px; margin: -2px 0 -2px -4px;
+  filter: drop-shadow(0 1px 1.5px rgba(59,23,130,.35)); animation: gy-flip 4s cubic-bezier(.4,0,.2,1) .6s 3; }
+
+/* 2 · Cinta */
+:root[data-gy="2"] .gy-badge { gap: 4px; padding: 0 13px 0 5px; border-radius: 4px 0 0 4px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 50%, 100% 100%, 0 100%);
+  background: rgba(237,137,54,.88); color: #22005C; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; text-shadow: rgba(255,255,255,.3) 0 1px 0;
+  box-shadow: inset 0 1px 0 rgba(255,201,149,.95), inset 0 -1px 1.5px rgba(34,0,92,.25); --gy-spec: .2; --gy-shine: rgba(255,255,255,.45);
+  --gy-solid: #5A35C2; --gy-glass: #B9A6F2; }
+:root[data-gy="2"] .gy-badge::after { animation: gy-shine 6s cubic-bezier(.4,0,.2,1) 1.2s 3; }
+
+/* 3 · Sello */
+:root[data-gy="3"] .gy-badge { width: 24px; height: 24px; justify-content: center; border-radius: 50%;
+  background: rgba(255,255,255,.76); box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 2px rgba(59,23,130,.16), 0 0 0 .5px rgba(90,53,194,.4), 0 2px 8px rgba(59,23,130,.2); --gy-spec: .5; }
+:root[data-gy="3"] .gy-badge .gy-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:root[data-gy="3"] .gy-ico { width: 17px; height: 17px; animation: gy-glow 3s ease-in-out 1.2s 3; }
+:root[data-gy="3"] .offer-row__main .gy-badge { width: max-content; height: 16px; gap: 3px; border-radius: 0; background: none; box-shadow: none; overflow: visible;
+  color: #3B1782; font-size: 11px; letter-spacing: 0; --gy-spec: 0; }
+:root[data-gy="3"] .offer-row__main .gy-badge .gy-txt { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+:root[data-gy="3"] .offer-row__main .gy-ico { width: 15px; height: 15px; }
+:root[data-gy="3"] .offer-featured__pills { align-items: center; }
+:root[data-gy="3"] .hib-c2__media .hib-c2__gy { bottom: 14px; }
+
+/* 4 · Dos piezas */
+:root[data-gy="4"] .gy-badge { padding: 0; border-radius: 999px; font-size: 9.5px; letter-spacing: .02em;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 0 0 .5px rgba(90,53,194,.45), 0 2px 8px rgba(59,23,130,.2); --gy-shine: rgba(255,255,255,.45); }
+:root[data-gy="4"] .gy-ico { box-sizing: content-box; width: 13px; height: 13px; padding: 2.5px 4px 2.5px 6px; background: rgba(46,15,112,.82);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.4); }
+:root[data-gy="4"] .gy-txt { display: flex; align-items: center; height: 100%; padding: 0 8px 0 6px; background: rgba(207,186,255,.82); color: #22005C;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.85), inset 0 -1px 1.5px rgba(59,23,130,.2); text-shadow: rgba(255,255,255,.45) 0 1px 0; }
+:root[data-gy="4"] .gy-badge::after { z-index: 1; mix-blend-mode: soft-light; animation: gy-shine 6s cubic-bezier(.4,0,.2,1) 1.2s 3; }
+
+:is(.offer-featured, .offer-row, .hib-c2__item):hover .gy-ico { transform: scale(1.08); transition: transform .2s; }
+@media (prefers-reduced-motion: reduce) { .gy-badge, .gy-badge::after, .gy-ico { animation: none !important; transition: none !important; } :is(.offer-featured, .offer-row, .hib-c2__item):hover .gy-ico { transform: none; } }
 .gy-pick { position: fixed; left: 12px; bottom: 12px; z-index: 50; display: flex; align-items: center; gap: 4px; padding: 4px 6px; border-radius: 999px;
   background: rgba(255,255,255,.85); box-shadow: rgba(0,0,0,.12) 0 2px 8px; font: 600 10px/1 system-ui, sans-serif; color: #6B6878; opacity: .6; }
 .gy-pick:hover, .gy-pick:focus-within { opacity: 1; }
@@ -62,8 +92,8 @@ const MONEDA = <circle cx="25" cy="25" r="17" />;
 export default function GanaYaBadge({ className = "" }: { className?: string }): JSX.Element {
   const id = useId().replace(/:/g, "");
   return (
-    <span className={`gy-badge ${className}`}>
-      <svg viewBox="0 0 48 48" aria-hidden="true">
+    <span className={`gy-badge gy-glass ${className}`} title="Ganá Ya">
+      <svg className="gy-ico" viewBox="0 0 48 48" aria-hidden="true">
         <defs>
           <clipPath id={`${id}c`}><path d={RAYO} /></clipPath>
           <filter id={`${id}f`} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2" /></filter>
@@ -75,12 +105,12 @@ export default function GanaYaBadge({ className = "" }: { className?: string }):
           <path className="gy-ico-e" d={RAYO} />
         </g>
       </svg>
-      Ganá Ya
+      <span className="gy-txt">Ganá Ya</span>
     </span>
   );
 }
 
-const GY = [["1", "Vidrio violeta + rayo naranja", "#2E0F70"], ["2", "Vidrio claro", "#FFFFFF"], ["3", "Vidrio lila", "#CFBAFF"], ["4", "Vidrio violeta con filo naranja", "#ED8936"]];
+const GY = [["1", "Moneda que asoma", "#ED8936"], ["2", "Cinta", "#ED8936"], ["3", "Sello", "#FFFFFF"], ["4", "Dos piezas", "#CFBAFF"]];
 
 /** Selector chico para Julio: lee ?ganaya=1..4 (1 por defecto) y lo deja en la URL para compartir el link. */
 export function GanaYaPicker(): JSX.Element {
@@ -94,7 +124,7 @@ export function GanaYaPicker(): JSX.Element {
   }, [gy]);
   if (!top) return <></>;
   return (
-    <div className="gy-pick" role="group" aria-label="Color de Ganá Ya">
+    <div className="gy-pick" role="group" aria-label="Diseño de Ganá Ya">
       Ganá Ya
       {GY.map(([id, name, c]) => <button key={id} type="button" title={`${id} · ${name}`} aria-label={name} aria-pressed={gy === id} style={{ background: c }} onClick={() => setGy(id)} />)}
     </div>
