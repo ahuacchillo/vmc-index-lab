@@ -446,7 +446,7 @@ function Pills({ lot, featured }: { lot: LotData; featured?: boolean }): JSX.Ele
       {featured ? <span className="lc-pill lc-pill--featured">Destacado</span> : null}
       {lot.variant === "live"
         ? (lot.live ? <span className="lc-pill lc-pill--live"><i />En vivo</span> : null)
-        : <span className="lc-pill lc-pill--negotiable">{I.tag}{lot.negLabel ?? "Recibe ofertas"}</span>}
+        : lot.negLabel !== "" && <span className="lc-pill lc-pill--negotiable">{I.tag}{lot.negLabel ?? "Recibe ofertas"}</span>}
     </span>
   );
 }
@@ -576,7 +576,7 @@ export function FichaPro({ lot, theme, featured, width, height, mediaFill }: {
         <span className="lc-pills">
           {featured ? <span className="lc-pill lc-pill--featured">{PI.star}Destacado</span> : null}
           {live ? (lot.live ? <span className="lc-pill lc-pill--live">{PI.live}En vivo</span> : null)
-            : <span className="lc-pill lc-pill--negotiable">{I.tag}{lot.negLabel ?? "Recibe ofertas"}</span>}
+            : lot.negLabel !== "" && <span className="lc-pill lc-pill--negotiable">{I.tag}{lot.negLabel ?? "Recibe ofertas"}</span>}
         </span>
         <Like name={lot.name} />
         {theme === "clasica" ? <>
@@ -654,7 +654,7 @@ export function FichaLegend({ lot, tier, featured, width, height, mediaFill, cur
     <span className="lc-pills">
       {featured ? <span className="lc-pill lc-pill--featured">{PI.star}Destacado</span> : null}
       {live ? (lot.live ? <span className="lc-pill lc-pill--live">{PI.live}En vivo</span> : null)
-        : <span className="lc-pill lc-pill--negotiable">{I.tag}{lot.negLabel ?? "Recibe ofertas"}</span>}
+        : lot.negLabel !== "" && <span className="lc-pill lc-pill--negotiable">{I.tag}{lot.negLabel ?? "Recibe ofertas"}</span>}
     </span>
   );
   const price = live
@@ -767,7 +767,7 @@ export function EbayLotRow({ lot, store, size = "md" }: { lot: LotData; store: s
         {/* Pills de las cards (mismo componente visual que la destacada): solo En vivo o Negociable. */}
         <span className="lc-eb__pill">{live
           ? <span className="lc-pill lc-pill--live">{PI.live}En vivo</span>
-          : <span className="lc-pill lc-pill--negotiable">{I.tag}{lot.negLabel ?? "Recibe ofertas"}</span>}</span>
+          : lot.negLabel !== "" && <span className="lc-pill lc-pill--negotiable">{I.tag}{lot.negLabel ?? "Recibe ofertas"}</span>}</span>
         <p className="lc-eb__title">{lot.name} {lot.year}</p>
         <span className="lc-eb__who">{store}<svg width="12" height="12" viewBox="0 0 24 24" aria-label="Verificado"><path d="M12 1.8l2.6 1.9 3.2-.2 1 3 2.6 1.9-1 3.1 1 3-2.6 1.9-1 3.1-3.2-.2L12 22.2l-2.6-1.9-3.2.2-1-3.1L2.6 15.5l1-3-1-3.1 2.6-1.9 1-3 3.2.2z" fill="#6B48DD" /><path d="M8 12.2l2.6 2.6L16.2 9" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
         {lot.price ? <b className="lc-eb__price"><SubasCoin size={17} />{lot.price}</b> : <b className="lc-eb__offer">Haz tu oferta</b>}

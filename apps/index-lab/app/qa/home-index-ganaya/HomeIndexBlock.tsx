@@ -1689,9 +1689,9 @@ const STORES: Store[] = [
   { name: "Autoplan", logo: "/demo/empresas/autoplan.png", lots: LOTS, total: 9 },
   { name: "Mapfre", logo: "/demo/empresas/mapfre.png", lots: MAPFRE_LOTS, total: 9 },
 ];
-// Vendo Mi Carro (Julio, 14/12): reemplaza a SubasCars con su misma sección de tienda; autos de personas que reciben propuestas.
+// Vendo Mi Carro (Julio, 14/12): reemplaza a SubasCars con su misma sección de tienda. Sin píldora: «Recibe propuestas» ya no existe (Julio, 17/12).
 const CARRO = (name: string, year: number, imageSrc: string, kind: string, transmission: string, fuel: string, city: string, km: string): LotData =>
-  ({ name, year, variant: "negotiable", negLabel: "Recibe propuestas", imageSrc, kind, photos: 7, km, transmission, fuel, seats: 5, city });
+  ({ name, year, variant: "negotiable", negLabel: "", imageSrc, kind, photos: 7, km, transmission, fuel, seats: 5, city });
 const VENDO_MI_CARRO: Store = { name: "Vendo Mi Carro", logo: "/demo/marcas/vendo-mi-carro-auto.png", unit: "ofertas", total: 7, lots: [
   CARRO("Hyundai Tucson", 2018, "/demo/vehicles/mapfre-tucson.png", "SUV", "Automática", "Gasolina", "Lima", "68,000 km"),
   CARRO("Toyota Camry", 2021, "/demo/vehicles/autoplan-sedan.png", "Sedán", "Automática", "Gasolina", "Arequipa", "32,500 km"),

@@ -7,8 +7,8 @@ import GanaYaBadge, { GANAYA_BADGE_CSS } from "./GanaYaBadge";
  *  Marcado y CSS copiados del home en vivo (section.offer-gallery); fotos bajadas a /demo/vendo-mis-cosas/vmc/.
  *  Like y «Ver todo el lote» usan los de Concorde que ya tiene el index.
  *  Cambios sobre producción, solo para Ganá Ya:
- *  - Badge «Ganá Ya» en lugar de la pill «Recibe propuestas» (dueño, 17/12): misma posición y tamaño; las ofertas
- *    sin Ganá Ya siguen con «Recibe propuestas».
+ *  - Badge «Ganá Ya» en lugar de la pill «Recibe propuestas» (dueño, 17/12): misma posición y tamaño; «Recibe propuestas»
+ *    ya no existe (Julio, 17/12): las ofertas sin Ganá Ya quedan sin píldora.
  *  - Las pills del destacado dejan libre el corazón y bajan a una segunda línea si no caben. */
 // ponytail: qué ofertas tienen Ganá Ya es de muestra (4 de 6) para ver las dos variantes; luego vendrá del API.
 const OFFERS = [
@@ -107,11 +107,9 @@ const CSS = `
 ` + GANAYA_BADGE_CSS;
 
 const STAR = <svg width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" fill="currentColor" /></svg>;
-const TAG = <svg width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z" fill="currentColor" /><circle cx="7.5" cy="8.5" r="1.6" fill="#fff" /></svg>;
 const PIN = <svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="10" r="2" fill="currentColor" /></svg>;
 const CLOCK = <svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12 8v4l3 2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>;
 const CAMERA = <svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /><circle cx="12" cy="13" r="3.2" fill="none" stroke="currentColor" strokeWidth="2" /></svg>;
-const NEGOTIABLE = <span className="offer-pill offer-pill--negotiable">{TAG}Recibe propuestas</span>;
 const img = (id: number) => `/demo/vendo-mis-cosas/vmc/${id}.jpg`;
 
 export default function VmcCosasGallery(): JSX.Element {
@@ -131,7 +129,7 @@ export default function VmcCosasGallery(): JSX.Element {
           <a className="offer-featured__hit" aria-label={`Ver detalle de ${top.name}`} href="#" />
           <div className="offer-featured__media">
             <img src={img(top.id)} alt="" loading="lazy" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
-            <span className="offer-featured__pills"><span className="offer-pill offer-pill--featured">{STAR}Destacado</span>{top.ganaya ? <GanaYaBadge /> : NEGOTIABLE}</span>
+            <span className="offer-featured__pills"><span className="offer-pill offer-pill--featured">{STAR}Destacado</span>{top.ganaya && <GanaYaBadge />}</span>
             <span className="offer-featured__foot">
               <span className="offer-featured__count">{CAMERA}1/{top.photos}</span>
             </span>
@@ -154,7 +152,7 @@ export default function VmcCosasGallery(): JSX.Element {
                 </span>
                 <div className="offer-row__like"><Clike name={o.name} size={26} /></div>
                 <div className="offer-row__main">
-                  {o.ganaya ? <GanaYaBadge /> : NEGOTIABLE}
+                  {o.ganaya && <GanaYaBadge />}
                   <h3 className="offer-row__title">{o.name}</h3>
                   <p className="offer-row__foot">{o.city} · Cierra {o.close}</p>
                 </div>
